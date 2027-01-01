@@ -21,7 +21,8 @@ addEventListener('unhandledrejection', () => toast('That couldn’t be saved. Tr
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   const hadWorker = !!navigator.serviceWorker.controller;
-  void navigator.serviceWorker.register('./sw.js').then((reg) => {
+  void navigator.serviceWorker.register('./sw.js').then((reg?: ServiceWorkerRegistration) => {
+    if (!reg) return; // Blocked by the browser: the app still works, just not offline.
     // New versions are swapped in while the app is in the background and nothing is half entered.
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) return void reg.update().catch(() => {});
