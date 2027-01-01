@@ -23,20 +23,29 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm test
-      # Information only: a slow day at Open Food Facts must not block a release.
-      - run: npx vitest run tests/live.test.ts
-        continue-on-error: true
-        env:
-          LIVE: '1'
-      - run: npx playwright test live --workers 1
-        continue-on-error: true
-        env:
-          LIVE: '1'
       - run: npm run e2e
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main'
         with:
           path: dist
+  # Information only: a slow day at Open Food Facts must not block a release.
+  live-lookups:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    continue-on-error: true
+    container: mcr.microsoft.com/playwright:v1.66.1-noble
+    env:
+      LIVE: '1'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx vitest run tests/live.test.ts
+      - run: npx playwright test live --workers 1
   publish:
     if: github.ref == 'refs/heads/main'
     needs: test
