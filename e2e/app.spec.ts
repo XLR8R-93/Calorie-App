@@ -86,7 +86,8 @@ test('kilojoule entry, saved for the next scan', async ({ page }) => {
 test('works offline and looks up saved barcodes later', async ({ page, context }) => {
   await page.route(API, (r) => r.abort());
   await signUp(page);
-  await page.evaluate(() => navigator.serviceWorker.ready.then(() => {}));
+  const webkit = test.info().project.name === 'webkit';
+  if (!webkit) await page.evaluate(() => navigator.serviceWorker.ready.then(() => {}));
   await typeBarcode(page, CODE);
   await expect(page.getByText('1 saved barcode', { exact: true })).toBeVisible();
   await page.unroute(API);
@@ -95,7 +96,7 @@ test('works offline and looks up saved barcodes later', async ({ page, context }
   await page.getByText('Found. Tap to log it').click();
   await page.getByRole('button', { name: 'Log food' }).click();
   await expect(page.getByText('Found. Tap to log it')).toHaveCount(0);
-  test.skip(test.info().project.name === 'webkit', 'Playwright can’t take WebKit offline for page loads');
+  test.skip(webkit, 'Needs the service worker, which is blocked in this project');
   await context.setOffline(true);
   await page.reload();
   await expect(page.getByText('Found Later')).toBeVisible();

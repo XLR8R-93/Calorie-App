@@ -9,7 +9,13 @@ export default defineConfig({
   use: { baseURL: 'http://localhost:4173/', timezoneId: 'Australia/Sydney', locale: 'en-AU' },
   webServer: { command: 'npm run preview', url: 'http://localhost:4173/', reuseExistingServer: !process.env.CI },
   projects: [
-    ...(local ? [] : [{ name: 'webkit', use: { ...devices['iPhone 15'] }, testIgnore: /scanner/ }]),
+    ...(local ? [] : [{
+            name: 'webkit',
+            // Playwright can't fake network replies for a page that a service worker controls.
+            // live.spec.ts covers the two together.
+            use: { ...devices['iPhone 15'], serviceWorkers: process.env.LIVE ? ('allow' as const) : ('block' as const) },
+            testIgnore: /scanner/,
+          }]),
     {
       name: 'chromium',
       use: {

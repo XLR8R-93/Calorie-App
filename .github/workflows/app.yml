@@ -23,12 +23,16 @@ jobs:
       - run: npm test
       - run: pip install --quiet --break-system-packages pillow && python3 scripts/make_barcode_video.py /tmp/barcode.mjpeg
       - run: npx playwright install --with-deps webkit chromium
-      - run: npm run e2e
       # Information only: a slow day at Open Food Facts must not block a release.
       - run: npx vitest run tests/live.test.ts
         continue-on-error: true
         env:
           LIVE: '1'
+      - run: npx playwright test live
+        continue-on-error: true
+        env:
+          LIVE: '1'
+      - run: npm run e2e
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main'
         with:
