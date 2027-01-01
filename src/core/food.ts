@@ -20,6 +20,16 @@ export function portion(food: Nutrition, grams: number) {
   return { kcal: food.kcalPer100g * k, protein: food.proteinPer100g * k, carbs: food.carbsPer100g * k, fat: food.fatPer100g * k };
 }
 
+/**
+ * Open Food Facts is filled in by volunteers and some entries are wrong. Protein
+ * and carbs carry about 4 kcal a gram and fat 9, so energy far from that total
+ * deserves a look at the label. The upper limit leaves room for alcohol and fibre.
+ */
+export function looksWrong(f: Nutrition): boolean {
+  const expected = 4 * f.proteinPer100g + 4 * f.carbsPer100g + 9 * f.fatPer100g;
+  return Math.abs(f.kcalPer100g - expected) > 10 && (f.kcalPer100g < expected * 0.6 || f.kcalPer100g > expected * 1.6 + 60);
+}
+
 /** Digits only, UPC-A widened to EAN-13. Null when the length or check digit is wrong. */
 export function normaliseBarcode(raw: string): string | null {
   const digits = raw.replace(/[\s-]/g, '');

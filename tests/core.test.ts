@@ -5,7 +5,7 @@ import { bmr, exerciseBurn, keytelGrossKcal, keytelNetKcal, kjToKcal, metNetKcal
 import { dailyBudget, macroTargets, targetDateForRate } from '../src/core/budget';
 import { addDays, ageOn, daysBetween } from '../src/core/dates';
 import { movingAverage, trajectoryKg } from '../src/core/trend';
-import { lookupBarcode, normaliseBarcode, parseProduct, portion } from '../src/core/food';
+import { looksWrong, lookupBarcode, normaliseBarcode, parseProduct, portion } from '../src/core/food';
 
 describe('shared vectors', () => {
   it.each(vectors.bmr)('BMR $sex $weightKg kg', (v) => {
@@ -97,6 +97,14 @@ describe('food', () => {
   it('reads the newer nutrition block', () => {
     const r = parseProduct('1', wrap({ product_name: 'X', nutrition: { aggregated_set: { per: '100g', nutrients: { 'energy-kcal': { value: 250 }, fat: { value: 9 } } } } }));
     expect(r).toMatchObject({ kind: 'found', food: { kcalPer100g: 250, fatPer100g: 9 } });
+  });
+  it('flags entries whose energy and macros disagree', () => {
+    const n = (kcalPer100g: number, proteinPer100g: number, carbsPer100g: number, fatPer100g: number) => ({ kcalPer100g, proteinPer100g, carbsPer100g, fatPer100g });
+    expect(looksWrong(n(6, 0, 5, 0))).toBe(true); // Vegemite, as listed on 1 Jan 2027
+    expect(looksWrong(n(900, 10, 20, 5))).toBe(true);
+    expect(looksWrong(n(539, 6.3, 57.5, 30.9))).toBe(false); // Nutella
+    expect(looksWrong(n(85, 0.1, 2.6, 0))).toBe(false); // wine
+    expect(looksWrong(n(1, 0, 0, 0))).toBe(false); // diet cola
   });
   it('does not invent energy values', () => {
     expect(parseProduct('1', wrap({ product_name: 'Mystery', nutriments: {} }))).toMatchObject({ kind: 'incomplete', name: 'Mystery' });

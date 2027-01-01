@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { dayOf, type Day } from '../core/dates';
 import { fromUnit, toUnit, type EnergyUnit } from '../core/energy';
-import { portion, type FoodItem } from '../core/food';
+import { looksWrong, portion, type FoodItem } from '../core/food';
 import { mealForHour } from '../core/summary';
 import { MEALS, type FoodLog, type Meal } from '../core/types';
 import { getData, newId, put, remove, useData, write } from '../store';
@@ -100,6 +100,9 @@ export function PortionSheet({ food, log, day, unit, onClose, onEditFood }: { fo
           <h3>{food.name}</h3>
           <p>{food.brand}{food.brand && ' · '}<button type="button" class="link" onClick={onEditFood}>Edit details</button></p>
         </div>
+        {!food.isCustom && looksWrong(food) && (
+          <p class="note">These numbers don’t add up: {energy(food.kcalPer100g, unit)} {unit} per 100 g. Compare them with the label and tap Edit details to fix them.</p>
+        )}
         <p class="big"><b>{energy(p.kcal, unit)}</b> {unit}</p>
         <div class="three">
           <div><b>{grams(p.protein)} g</b><small>Protein</small></div>
