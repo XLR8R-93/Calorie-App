@@ -2,7 +2,7 @@
 
 A private calorie and exercise tracker that runs as a Home Screen app on iPhone. It has no accounts, ads or server. Everything entered stays on the phone.
 
-**App:** https://xlr8r-93.github.io/calorie-app/
+**App:** https://xlr8r-93.github.io/Calorie-App/
 
 ## Put it on an iPhone
 
