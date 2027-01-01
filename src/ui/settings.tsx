@@ -3,10 +3,10 @@ import { fromBackup, toBackup, toCsvFiles } from '../core/backup';
 import { ageOn, dayOf, type Day } from '../core/dates';
 import { ACTIVITY_LEVELS, type EnergyUnit, type Sex } from '../core/energy';
 import { summarise, weightOn } from '../core/summary';
-import type { Data, UserProfile } from '../core/types';
+import { ACCENTS, type Data, type UserProfile } from '../core/types';
 import { processQueue } from '../pending';
 import { getData, newId, put, remove, replaceAll, useData, write } from '../store';
-import { energy, Field, inRange, NumberField, parseNumber, Segmented, Sheet, show, toast, unitName } from './kit';
+import { closeSheet, energy, Field, inRange, NumberField, parseNumber, Segmented, Sheet, show, toast, unitName } from './kit';
 
 const sexes = [{ value: 'female', label: 'Female' }, { value: 'male', label: 'Male' }] as const;
 const units = [{ value: 'kcal', label: 'cals' }, { value: 'kJ', label: 'kJ' }] as const;
@@ -19,6 +19,24 @@ function checkBody(height: string, birth: string, today: Day) {
     heightError: inRange(h, 120, 230) ? null : 'Enter a height between 120 and 230 cm.',
     birthError: age === null ? 'Enter a date of birth.' : inRange(age, 18, 100) ? null : 'The formulas here only work for adults aged 18 to 100.',
   };
+}
+
+const nameProps = { autocomplete: 'given-name', autocapitalize: 'words', maxLength: 20 } as const;
+const cleanName = (s: string) => s.replace(/\s+/g, ' ').trim();
+
+/** Asked once of anyone who set the app up before it used names. */
+export function NameCard({ profile }: { profile: UserProfile }) {
+  const [name, setName] = useState('');
+  const save = (v: string) => void put('profile', { ...profile, name: cleanName(v) });
+  return (
+    <form class="card name-card" onSubmit={(e) => { e.preventDefault(); save(name); }}>
+      <Field {...nameProps} label="What’s your name?" value={name} onInput={setName} placeholder="First name" />
+      <div class="name-actions">
+        <button type="button" class="link quiet" onClick={() => save('')}>No thanks</button>
+        <button class="pill strong" disabled={!cleanName(name)}>Save</button>
+      </div>
+    </form>
+  );
 }
 
 function ActivityPicker({ value, onChange }: { value: number; onChange: (v: number) => void }) {
@@ -39,6 +57,7 @@ function ActivityPicker({ value, onChange }: { value: number; onChange: (v: numb
 }
 
 export function Onboarding({ today }: { today: Day }) {
+  const [name, setName] = useState('');
   const [sex, setSex] = useState<Sex>('female');
   const [birth, setBirth] = useState('');
   const [height, setHeight] = useState('');
@@ -56,7 +75,7 @@ export function Onboarding({ today }: { today: Day }) {
       {
         table: 'profile',
         put: [{
-          id: 'me', sex, birthDate: birth, heightCm: c.h!, activityMultiplier: activity, preferredUnit: unit,
+          id: 'me', name: cleanName(name), sex, birthDate: birth, heightCm: c.h!, activityMultiplier: activity, preferredUnit: unit,
           proteinFloorG: Math.round((kg! * 1.2) / 5) * 5, dailyWaterGoalMl: 2000,
         }],
       },
@@ -68,6 +87,9 @@ export function Onboarding({ today }: { today: Day }) {
       <header class="top"><h1>About you</h1></header>
       <p class="lead">This sets your daily budget. It stays on this phone.</p>
       <form onSubmit={(e) => { e.preventDefault(); void start(); }}>
+        <div class="card list">
+          <Field {...nameProps} label="First name" value={name} onInput={setName} placeholder="Optional" />
+        </div>
         <Segmented label="Biological sex" options={sexes} value={sex} onChange={setSex} />
         <div class="card list">
           <Field label="Date of birth" type="date" max={today} value={birth} onInput={setBirth} error={tried ? c.birthError : null} />
@@ -91,7 +113,7 @@ function Restore({ label }: { label: string }) {
   const [error, setError] = useState('');
   const apply = async (d: Data) => {
     await replaceAll(d);
-    setLoaded(null);
+    closeSheet(() => setLoaded(null));
     toast('Backup restored');
   };
   return (
@@ -119,7 +141,7 @@ function Restore({ label }: { label: string }) {
       />
       {error && <p class="error" role="alert">{error}</p>}
       {loaded && (
-        <Sheet title="Restore backup" onClose={() => setLoaded(null)}>
+        <Sheet title="Restore backup" onClose={() => closeSheet(() => setLoaded(null))}>
           <p class="note">This replaces everything in the app with the backup, which has {loaded.foodLogs.length} food entries and {loaded.weights.length} weigh-ins. It can’t be undone.</p>
           <button type="button" class="primary danger" onClick={() => void apply(loaded)}>Replace everything</button>
         </Sheet>
@@ -159,6 +181,19 @@ export function Settings({ today, onGoal, onPending }: { today: Day; onGoal: () 
     <main>
       <header class="top"><h1>Profile</h1></header>
       <div class="card list">
+        <NameField value={p.name ?? ''} onSave={(name) => save({ name })} />
+        <div class="field">
+          <span>Colour</span>
+          <div class="swatches" role="radiogroup" aria-label="Colour">
+            {ACCENTS.map((a) => (
+              <label key={a} class="swatch" data-accent={a}>
+                <input type="radio" name="accent" aria-label={a[0].toUpperCase() + a.slice(1)} checked={a === (p.accent ?? 'green')} onChange={() => save({ accent: a })} />
+              </label>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div class="card list">
         <div class="field"><span>Current weight</span><span class="suffix">{show(weightOn(data.weights, today))} kg</span></div>
         <div class="field"><span>Height</span><span class="suffix">{show(p.heightCm)} cm</span></div>
         <div class="field"><span>Age</span><span class="suffix">{ageOn(p.birthDate, today)}</span></div>
@@ -192,9 +227,14 @@ export function Settings({ today, onGoal, onPending }: { today: Day; onGoal: () 
       </div>
       <p class="hint">Everything is stored only on this phone. Removing the app deletes it, so save a backup to Files now and then.</p>
       <p class="hint">Product data from <a href="https://au.openfoodfacts.org" target="_blank" rel="noreferrer">Open Food Facts</a>, under the Open Database Licence. Everyday foods from <a href="https://www.foodstandards.gov.au/science-data/food-nutrient-databases/ausnut" target="_blank" rel="noreferrer">AUSNUT 2023</a>, © Food Standards Australia New Zealand, <a href="https://creativecommons.org/licenses/by/3.0/au/" target="_blank" rel="noreferrer">CC BY 3.0 AU</a>, with names shortened. Exercise values from the <a href="https://pacompendium.com" target="_blank" rel="noreferrer">2024 Compendium of Physical Activities</a>.</p>
-      {edit && <EditProfile profile={p} today={today} onClose={() => setEdit(false)} />}
+      {edit && <EditProfile profile={p} today={today} onClose={() => closeSheet(() => setEdit(false))} />}
     </main>
   );
+}
+
+function NameField({ value, onSave }: { value: string; onSave: (name: string) => void }) {
+  const [text, setText] = useState(value);
+  return <Field {...nameProps} label="First name" value={text} placeholder="Add your name" onInput={(v) => { setText(v); onSave(cleanName(v)); }} />;
 }
 
 function TargetField({ label, suffix, value, min, max, onSave }: { label: string; suffix: string; value: number; min: number; max: number; onSave: (n: number) => void }) {

@@ -21,6 +21,16 @@ The app refuses goals below a BMI of 18.5 and ages under 18.
 - **By activity:** `(MET − 1) × 3.5 × kg ÷ 200` kcal a minute. MET values come from the 2024 Compendium.
 - **By heart rate:** the Keytel formula, used at 90 bpm and above. Keytel gives total calories including resting burn, so the app subtracts one MET. Without that, the same workout would count resting burn twice, as the daily budget already includes it.
 
+## The week
+
+- A week runs Monday to Sunday. The average covers finished days with food logged. Today joins it once the day is over, unless it is the only day logged.
+- Each day is compared with its own budget, with that day's exercise added.
+- Weight change is the 7-day average at the end of the week, less the 7-day average before the week began.
+
+## Saved meals
+
+A saved meal keeps foods and amounts. If one of its foods is corrected later, the meal uses the corrected numbers from then on. Days already logged don't change.
+
 ## Food suggestions
 
 Two lists come with the app and work offline. `src/core/search.ts` searches them as each letter is typed.

@@ -17,6 +17,9 @@ const PATHS = {
   share: 'M12 15V4M8 7l4-4 4 4M6 11H5v9h14v-9h-1',
   torch: 'M8 3h8v4l-2 3v11h-4V10L8 7ZM12 13v2',
   run: 'M14 5.500a1.500 1.500 0 1 0 0-3 1.500 1.500 0 0 0 0 3ZM7 10l4-2.500 3 2.500 3 1M11 7.500 10 14l4 3v5M10 14l-2 4H4',
+  week: 'M5 20v-6M10 20V9M15 20v-8M20 20V4',
+  saved: 'M7 4h10a1 1 0 0 1 1 1v15l-6-4.500L6 20V5a1 1 0 0 1 1-1Z',
+  edit: 'M5 19l1-4L16 5l3 3L9 18l-4 1Z',
   search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM16 16l4 4',
 } as const;
 
@@ -42,11 +45,11 @@ export const inRange = (n: number | null, min: number, max: number): n is number
 export const show = (n: number | null | undefined, digits = 1) =>
   n === null || n === undefined ? '' : String(Number(n.toFixed(digits)));
 
-/** Today's date, kept right across midnight and when the app is reopened. */
-export function useToday(): Day {
-  const [day, setDay] = useState(dayOf(Date.now()));
+/** Something read from the clock, kept right as time passes and when the app is reopened. */
+function useClock<T extends string | number>(read: () => T): T {
+  const [value, setValue] = useState(read);
   useEffect(() => {
-    const check = () => setDay(dayOf(Date.now()));
+    const check = () => setValue(read);
     const t = setInterval(check, 30_000);
     document.addEventListener('visibilitychange', check);
     return () => {
@@ -54,7 +57,74 @@ export function useToday(): Day {
       document.removeEventListener('visibilitychange', check);
     };
   }, []);
-  return day;
+  return value;
+}
+export const useToday = (): Day => useClock(() => dayOf(Date.now()));
+export const useHour = () => useClock(() => new Date().getHours());
+
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+/** Runs from the old number to the new one in about half a second. */
+export function useCountUp(target: number): number {
+  const [shown, setShown] = useState(target);
+  const at = useRef(target);
+  useEffect(() => {
+    const from = at.current;
+    if (from === target) return;
+    const show = (v: number) => setShown((at.current = v));
+    if (calm.matches) return show(target);
+    const start = performance.now();
+    let frame = requestAnimationFrame(function step(now) {
+      const k = Math.min(1, Math.max(0, (now - start) / 600));
+      show(k === 1 ? target : from + (target - from) * (1 - (1 - k) ** 3));
+      if (k < 1) frame = requestAnimationFrame(step);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [target]);
+  return shown;
+}
+
+/** Slides the open sheet away, then runs `then`. The sheet can't be tapped on its way out. */
+export function closeSheet(then: () => void) {
+  const open = [...document.querySelectorAll<HTMLDialogElement>('dialog.sheet[open]')].at(-1);
+  if (!open || calm.matches) return then();
+  if (open.inert) return;
+  open.inert = true;
+  open.classList.add('closing');
+  setTimeout(then, 200);
+}
+
+let setParty: (text: string) => void = () => {};
+/** A short burst of confetti and a few words, for reaching a goal. */
+export const celebrate = (text: string) => setParty(text);
+
+export function Celebration() {
+  const [party, set] = useState<{ text: string; id: number } | null>(null);
+  const area = useRef<HTMLDivElement>(null);
+  setParty = (text) => set({ text, id: Date.now() });
+  useEffect(() => {
+    if (!party) return;
+    area.current?.hidePopover?.();
+    area.current?.showPopover?.();
+    const timer = setTimeout(() => set(null), 2600);
+    return () => clearTimeout(timer);
+  }, [party]);
+  return (
+    <div class="party" role="status" popover="manual" ref={area}>
+      {party && (
+        <div key={party.id}>
+          <div aria-hidden="true">
+            {Array.from({ length: 36 }, (_, i) => {
+              const angle = (i / 36) * 2 * Math.PI;
+              const far = 90 + ((i * 53) % 90);
+              return <i key={i} style={{ '--x': `${Math.cos(angle) * far}px`, '--y': `${Math.sin(angle) * far - 60}px`, '--spin': `${(i * 97) % 720}deg`, animationDelay: `${(i % 6) * 15}ms` }} />;
+            })}
+          </div>
+          <p>{party.text}</p>
+        </div>
+      )}
+    </div>
+  );
 }
 
 export function Sheet({ title, onClose, children, back, tall }: { title: string; onClose: () => void; children: ComponentChildren; back?: () => void; tall?: boolean }) {
@@ -109,8 +179,9 @@ type FieldProps = {
   type?: 'text' | 'date';
   placeholder?: string;
   inputMode?: 'decimal' | 'numeric';
-  autocomplete?: 'off';
-  autocapitalize?: 'sentences';
+  autocomplete?: 'off' | 'given-name';
+  autocapitalize?: 'sentences' | 'words';
+  maxLength?: number;
   min?: string;
   max?: string;
   label: string;

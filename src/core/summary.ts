@@ -1,6 +1,7 @@
 import { dailyBudget, macroTargets } from './budget';
 import { ageOn, daysBetween, type Day } from './dates';
-import { MEALS, type Data, type FoodLog, type GoalRecord, type Meal, type WeightEntry } from './types';
+import { portion, type FoodItem } from './food';
+import { MEALS, type Data, type FoodLog, type GoalRecord, type Meal, type SavedItem, type SavedMeal, type WeightEntry } from './types';
 
 const newestFirst = (a: WeightEntry, b: WeightEntry) => (a.day === b.day ? b.at - a.at : a.day < b.day ? 1 : -1);
 
@@ -61,4 +62,23 @@ export function mealForHour(hour: number): Meal {
   if (hour >= 11 && hour < 15) return 'Lunch';
   if (hour >= 17 && hour < 22) return 'Dinner';
   return 'Snack';
+}
+
+/** Good enough to greet someone by: no "Good night" at the start of an early shift. */
+export const greeting = (hour: number) => (hour < 4 ? 'Hello' : hour < 12 ? 'Morning' : hour < 18 ? 'Afternoon' : 'Evening');
+
+/** A saved meal's foods with today's numbers, so correcting a food corrects the meal too. */
+export function pricedItems(saved: SavedMeal, foods: FoodItem[]): SavedItem[] {
+  return saved.items.map((x) => {
+    const food = foods.find((f) => f.barcode === x.barcode);
+    if (!food) return x;
+    const p = portion(food, x.gramsConsumed);
+    return { ...x, foodName: food.name, calculatedKcal: p.kcal, proteinG: p.protein, carbsG: p.carbs, fatG: p.fat };
+  });
+}
+
+/** The same foods in the same amounts, in any order. */
+export function sameItems(a: SavedItem[], b: SavedItem[]): boolean {
+  const key = (xs: SavedItem[]) => xs.map((x) => `${x.barcode}|${x.gramsConsumed}`).sort().join();
+  return key(a) === key(b);
 }

@@ -1,15 +1,20 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { addDays, dayToDate, type Day } from '../core/dates';
 import { toUnit } from '../core/energy';
 import type { FoodItem } from '../core/food';
-import { repeatable, summarise } from '../core/summary';
-import type { ExerciseLog, FoodLog } from '../core/types';
+import { greeting, repeatable, summarise } from '../core/summary';
+import { MEALS, type ExerciseLog, type FoodLog, type Meal, type SavedMeal } from '../core/types';
 import { newId, put, remove, useData } from '../store';
-import { deleteWithUndo, repeatLogs, timeOn } from './food';
-import { energy, grams, Icon, SwipeRow, toast, unitName } from './kit';
+import { deleteWithUndo, timeOn } from './food';
+import { celebrate, energy, Icon, SwipeRow, toast, unitName, useCountUp, useHour } from './kit';
+import { MealSection } from './meals';
+import { NameCard } from './settings';
+import { WeekStrip } from './week';
 
 export type TodayAction =
-  | { type: 'scan' | 'food' | 'exercise' | 'goal' | 'pending' }
+  | { type: 'scan' | 'exercise' | 'goal' | 'pending' }
+  | { type: 'food'; meal?: Meal }
+  | { type: 'saveMeal'; saved: SavedMeal }
   | { type: 'editLog'; log: FoodLog }
   | { type: 'editExercise'; log: ExerciseLog }
   | { type: 'portion'; food: FoodItem };
@@ -17,7 +22,8 @@ export type TodayAction =
 function Ring({ remaining, total, unit }: { remaining: number; total: number; unit: 'kcal' | 'kJ' }) {
   const r = 84;
   const len = 2 * Math.PI * r;
-  const over = Math.round(toUnit(remaining, unit)) < 0;
+  const shown = useCountUp(remaining);
+  const over = Math.round(toUnit(shown, unit)) < 0;
   const used = total > 0 ? Math.min(1, Math.max(0, 1 - remaining / total)) : 1;
   return (
     <div class={`ring ${over ? 'over' : ''}`}>
@@ -26,7 +32,7 @@ function Ring({ remaining, total, unit }: { remaining: number; total: number; un
         <circle cx="100" cy="100" r={r} class="ring-fill" stroke-dasharray={`${used * len} ${len}`} stroke-linecap={used > 0.005 ? 'round' : 'butt'} transform="rotate(-90 100 100)" />
       </svg>
       <div class="ring-text">
-        <b>{energy(Math.abs(remaining), unit)}</b>
+        <b>{energy(Math.abs(shown), unit)}</b>
         <span>{unitName(unit)} {over ? 'over' : 'left'}</span>
       </div>
     </div>
@@ -54,22 +60,41 @@ function Macro({ name, value, target, floor }: { name: string; value: number; ta
 
 const longDay = new Intl.DateTimeFormat('en-AU', { weekday: 'long', day: 'numeric', month: 'long' });
 
+const cheered = new Set<string>();
+/** Celebrates the moment a goal is reached today, once per goal. */
+function useCheer(day: Day, today: Day, goal: string, hit: boolean) {
+  const last = useRef({ day, hit });
+  useEffect(() => {
+    const was = last.current;
+    last.current = { day, hit };
+    const key = `${day} ${goal}`;
+    if (day !== today || was.day !== day || was.hit || !hit || cheered.has(key)) return;
+    cheered.add(key);
+    // Lets the sheet slide away first.
+    setTimeout(() => celebrate(`${goal} goal reached`), 300);
+  }, [day, today, hit]);
+}
+
 export function Today({ today, day, setDay, act }: { today: Day; day: Day; setDay: (d: Day) => void; act: (a: TodayAction) => void }) {
   const data = useData();
   const [menu, setMenu] = useState(false);
-  const s = summarise(data, day);
+  const hour = useHour();
+  const s = summarise(data, day)!;
   const p = data.profile[0];
-  if (!s || !p) return null;
+  useCheer(day, today, 'Protein', s.targets.protein > 0 && s.macros.protein >= s.targets.protein);
+  useCheer(day, today, 'Water', s.waterMl >= p.dailyWaterGoalMl);
+  const before = useRef(day);
+  const slide = useRef('');
+  if (before.current !== day) {
+    slide.current = day > before.current ? 'from-right' : 'from-left';
+    before.current = day;
+  }
   const unit = p.preferredUnit;
   const yesterday = addDays(day, -1);
-  const chips = repeatable(data.foodLogs, day, yesterday);
+  const repeats = repeatable(data.foodLogs, day, yesterday);
   const ready = data.pending.filter((x) => x.status === 'ready').flatMap((x) => data.foods.filter((f) => f.barcode === x.barcode));
   const waiting = data.pending.filter((x) => x.status !== 'ready');
-  const ago = day === today ? 'Today' : day === addDays(today, -1) ? 'Yesterday' : null;
-  const rows = [
-    ...s.meals.map((l) => ({ at: l.at, food: l, ex: null })),
-    ...s.exercises.map((l) => ({ at: l.at, food: null, ex: l })),
-  ].sort((a, b) => a.at - b.at);
+  const title = day === today ? (p.name ? `${greeting(hour)}, ${p.name}` : 'Today') : day === addDays(today, -1) ? 'Yesterday' : 'Earlier';
 
   const addWater = async (amountMl: number) => {
     const id = newId();
@@ -86,7 +111,7 @@ export function Today({ today, day, setDay, act }: { today: Day; day: Day; setDa
             <span>{longDay.format(dayToDate(day))}</span>
             {day < today && <button type="button" aria-label="Next day" onClick={() => setDay(addDays(day, 1))}><Icon name="right" size={18} /></button>}
           </div>
-          <h1>{ago ?? 'Earlier'}</h1>
+          <h1 class={day === today && p.name ? 'greeting' : ''}>{title}</h1>
         </div>
         <div class="top-actions">
           <button type="button" class="round" aria-label="Scan barcode" onClick={() => act({ type: 'scan' })}><Icon name="scan" /></button>
@@ -103,6 +128,10 @@ export function Today({ today, day, setDay, act }: { today: Day; day: Day; setDa
         </div>
       </header>
 
+      <WeekStrip today={today} day={day} setDay={setDay} />
+
+      <div class={`day-body ${slide.current}`} key={day}>
+      {p.name === undefined && day === today && <NameCard profile={p} />}
       <section class="card hero">
         <Ring remaining={s.remaining} total={s.budget.kcal + s.burned} unit={unit} />
         <div class="three">
@@ -148,52 +177,42 @@ export function Today({ today, day, setDay, act }: { today: Day; day: Day; setDa
         </button>
       )}
 
-      {chips.length > 0 && (
-        <div class="chips" role="group" aria-label="Same as the day before">
-          {chips.map((c) => (
-            <button type="button" class="chip" key={c.meal} onClick={() => void repeatLogs(c.logs, day, `${c.meal} copied`)}>
-              <Icon name="repeat" size={16} />
-              <span>{c.meal} same as {day === today ? 'yesterday' : 'day before'}</span>
-            </button>
-          ))}
-        </div>
-      )}
+      {MEALS.map((meal) => (
+        <MealSection
+          key={meal}
+          meal={meal}
+          logs={s.meals.filter((l) => l.mealType === meal).sort((a, b) => a.at - b.at)}
+          before={repeats.find((r) => r.meal === meal)?.logs ?? []}
+          beforeLabel={day === today ? 'yesterday' : 'day before'}
+          day={day}
+          today={today}
+          unit={unit}
+          onAdd={() => act({ type: 'food', meal })}
+          onEdit={(log) => act({ type: 'editLog', log })}
+          onSave={(saved) => act({ type: 'saveMeal', saved })}
+        />
+      ))}
 
-      <h2 class="section">Log</h2>
-      {rows.length === 0 ? (
-        <p class="empty card">Nothing logged yet. Scan a barcode or tap + to add food.</p>
-      ) : (
-        <div class="card list">
-          {rows.map(({ food, ex }) =>
-            food ? (
-              <SwipeRow
-                key={food.id}
-                label={`${food.foodName}, ${energy(food.calculatedKcal, unit)} ${unitName(unit)}. Change portion`}
-                onTap={() => act({ type: 'editLog', log: food })}
-                actions={[
-                  { label: 'Repeat', icon: 'repeat', run: () => void repeatLogs([food], today, `${food.foodName} logged again${day === today ? '' : ' today'}`) },
-                  { label: 'Delete', icon: 'trash', danger: true, run: () => void deleteWithUndo('foodLogs', food, 'Deleted') },
-                ]}
-              >
-                <span class="grow"><b>{food.foodName}</b><small>{food.mealType} · {grams(food.gramsConsumed)} g</small></span>
-                <span class="num">{energy(food.calculatedKcal, unit)}</span>
-              </SwipeRow>
-            ) : (
-              <SwipeRow
-                key={ex!.id}
-                label={`${ex!.activityName}, ${energy(ex!.netCaloriesBurned, unit)} ${unitName(unit)} burned. Change`}
-                onTap={() => act({ type: 'editExercise', log: ex! })}
-                actions={[{ label: 'Delete', icon: 'trash', danger: true, run: () => void deleteWithUndo('exercises', ex!, 'Deleted') }]}
-              >
-                <span class="row-icon"><Icon name="run" size={20} /></span>
-                <span class="grow"><b>{ex!.activityName}</b><small>{ex!.durationMinutes} min{ex!.calculationMethod === 'Keytel' ? ` · ${ex!.avgHeartRate} bpm` : ''}</small></span>
-                <span class="num plus">+{energy(ex!.netCaloriesBurned, unit)}</span>
-              </SwipeRow>
-            ),
-          )}
-        </div>
-      )}
-      {rows.length > 0 && <p class="hint center">Swipe a row left to repeat or delete it.</p>}
+      <section class="card list meal" aria-label="Exercise">
+        <header class="meal-head">
+          <h2 class="grow">Exercise</h2>
+          {s.exercises.length > 0 && <span class="num plus">+{energy(s.burned, unit)} {unitName(unit)}</span>}
+          <button type="button" class="add" aria-label="Add exercise" onClick={() => act({ type: 'exercise' })}><Icon name="plus" size={20} /></button>
+        </header>
+        {[...s.exercises].sort((a, b) => a.at - b.at).map((x) => (
+          <SwipeRow
+            key={x.id}
+            label={`${x.activityName}, ${energy(x.netCaloriesBurned, unit)} ${unitName(unit)} burned. Change`}
+            onTap={() => act({ type: 'editExercise', log: x })}
+            actions={[{ label: 'Delete', icon: 'trash', danger: true, run: () => void deleteWithUndo('exercises', x, 'Deleted') }]}
+          >
+            <span class="grow"><b>{x.activityName}</b><small>{x.durationMinutes} min{x.calculationMethod === 'Keytel' ? ` · ${x.avgHeartRate} bpm` : ''}</small></span>
+            <span class="num plus">+{energy(x.netCaloriesBurned, unit)}</span>
+          </SwipeRow>
+        ))}
+      </section>
+      {s.meals.length + s.exercises.length > 0 && <p class="hint center">Swipe a row left to repeat or delete it.</p>}
+      </div>
     </main>
   );
 }

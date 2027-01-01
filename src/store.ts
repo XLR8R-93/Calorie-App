@@ -15,9 +15,15 @@ const changed = () => listeners.forEach((l) => l());
 export const getData = () => data;
 
 export async function openStore() {
-  db = await openDB('calorie-app', 1, {
+  db = await openDB('calorie-app', 2, {
     upgrade(d) {
-      for (const t of TABLES) d.createObjectStore(t, { keyPath: t === 'foods' ? 'barcode' : 'id' });
+      // Adds what is missing and leaves everything already saved alone.
+      for (const t of TABLES) if (!d.objectStoreNames.contains(t)) d.createObjectStore(t, { keyPath: t === 'foods' ? 'barcode' : 'id' });
+    },
+    // Lets a newer version of the app open the data, instead of making it wait for this one.
+    blocking: () => {
+      db.close();
+      location.reload();
     },
   });
   const rows = await Promise.all(TABLES.map((t) => db.getAll(t)));

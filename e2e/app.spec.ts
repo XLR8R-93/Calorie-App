@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { product, signUp, typeBarcode } from './helpers';
+import { openWithOldData, product, signUp, typeBarcode } from './helpers';
 
 const CODE = '9300000000019';
 const API = '**/api/v3/product/**';
@@ -45,7 +45,7 @@ test('set up, log food, exercise, water and weight', async ({ page }) => {
   await page.getByLabel('Average heart rate').fill('140');
   await expect(page.getByText('Estimated from your heart rate.')).toBeVisible();
   await page.getByRole('button', { name: 'Log exercise' }).click();
-  await expect(page.locator('.num.plus')).toBeVisible();
+  await expect(page.getByLabel('Exercise', { exact: true }).locator('.swipe')).toContainText('Pilates');
 
   await page.getByRole('button', { name: 'Progress' }).click();
   await page.getByRole('button', { name: 'Log weight' }).click();
@@ -167,4 +167,104 @@ test('suggestions work offline', async ({ page, context }) => {
   await page.getByRole('button', { name: 'Add food' }).click();
   await page.getByLabel('Search foods').fill('avo');
   await expect(page.getByRole('group', { name: 'Suggestions' })).toContainText('Avocado');
+});
+
+test('an update keeps everything logged before it, and asks for a name once', async ({ page }) => {
+  await openWithOldData(page);
+  await expect(page.getByLabel('Lunch', { exact: true })).toContainText('Chicken and salad wrap');
+  await page.getByLabel('What’s your name?').fill('  Alex ');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByRole('heading', { name: /^(Hello|Morning|Afternoon|Evening), Alex$/ })).toBeVisible();
+  await expect(page.getByLabel('What’s your name?')).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Profile' }).click();
+  await page.getByRole('radio', { name: 'Purple' }).check();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: /, Alex$/ })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-accent', 'purple');
+  await page.getByRole('button', { name: 'Progress' }).click();
+  await expect(page.getByText('71 → 65 kg')).toBeVisible();
+});
+
+test('a saved meal is logged in one tap', async ({ page }) => {
+  await openWithOldData(page);
+  const breakfast = page.getByLabel('Breakfast', { exact: true });
+  await page.getByRole('button', { name: 'Breakfast same as yesterday' }).click();
+  await expect(breakfast.locator('.swipe')).toHaveCount(2);
+  await expect(breakfast.locator('.meal-head')).toContainText('357 cals');
+  await breakfast.getByRole('button', { name: 'Save as a meal' }).click();
+  await expect(page.getByLabel('Name', { exact: true })).toHaveValue('My usual breakfast');
+  await page.getByRole('button', { name: 'Save meal' }).click();
+  // Already saved, so it isn't offered again.
+  await expect(breakfast.getByRole('button', { name: 'Save as a meal' })).toHaveCount(0);
+
+  // From an empty section on another day, with undo.
+  for (let i = 0; i < 5; i++) await page.getByRole('button', { name: 'Previous day' }).click();
+  await expect(breakfast.locator('.swipe')).toHaveCount(0);
+  await breakfast.getByRole('button', { name: 'Log My usual breakfast' }).click();
+  await expect(breakfast.locator('.swipe')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(breakfast.locator('.swipe')).toHaveCount(0);
+
+  // From the food list of another meal, found by typing its name. It goes in that meal.
+  const snacks = page.getByLabel('Snacks', { exact: true });
+  await snacks.getByRole('button', { name: 'Add to snacks' }).click();
+  await page.getByLabel('Search foods').fill('usual');
+  await page.getByRole('group', { name: 'Saved meals' }).getByRole('button', { name: /^Log My usual breakfast/ }).click();
+  await expect(snacks.locator('.swipe')).toHaveCount(2);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+
+  await snacks.getByRole('button', { name: 'Add to snacks' }).click();
+  await page.getByRole('group', { name: 'Saved meals' }).getByRole('button', { name: 'Edit' }).click();
+  await page.getByRole('button', { name: 'Remove Flat white' }).click();
+  await page.getByRole('button', { name: 'Save meal' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await snacks.getByRole('button', { name: 'Add to snacks' }).click();
+  await expect(page.getByRole('group', { name: 'Saved meals' })).toContainText('247 cals');
+  await page.getByRole('group', { name: 'Saved meals' }).getByRole('button', { name: 'Delete' }).click();
+  await expect(page.getByRole('group', { name: 'Saved meals' })).toHaveCount(0);
+});
+
+test('food added from a meal goes in that meal', async ({ page }) => {
+  await signUp(page);
+  for (const [button, section] of [['Add to dinner', 'Dinner'], ['Add to breakfast', 'Breakfast']]) {
+    await page.getByRole('button', { name: button }).click();
+    await page.getByLabel('Search foods').fill('banana');
+    await page.getByRole('group', { name: 'Suggestions' }).getByRole('button', { name: /^Banana\b/ }).first().click();
+    await page.getByRole('button', { name: 'Log food' }).click();
+    await expect(page.getByLabel(section, { exact: true }).locator('.swipe')).toHaveCount(1);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  }
+});
+
+test('the week strip, the week tab and goals', async ({ page }) => {
+  await openWithOldData(page);
+  const strip = page.getByLabel('Days');
+  await expect(strip.locator('[aria-current]')).toHaveAttribute('aria-label', /, today\. 504 of 1,\d+ cals$/);
+  await expect(strip.locator('[aria-current]')).toBeInViewport();
+  await page.getByRole('button', { name: 'Previous day' }).click();
+  await expect(page.getByRole('heading', { name: 'Yesterday' })).toBeVisible();
+  await expect(strip.locator('[aria-current]')).toBeInViewport();
+  const eaten = (await strip.locator('[aria-current]').getAttribute('aria-label'))!.match(/\. ([\d,]+) of/)![1];
+
+  await page.getByRole('button', { name: 'Week', exact: true }).click();
+  const readout = page.locator('.readout');
+  await page.getByRole('button', { name: 'Previous week' }).click();
+  await expect(page.getByRole('heading', { name: 'Last week' })).toBeVisible();
+  await expect(readout).toContainText('cals a day');
+  await expect(page.locator('.bar-day')).toHaveCount(7);
+  await page.locator('.bar-day').nth(0).click();
+  await expect(readout).toContainText('Monday');
+  await page.getByRole('button', { name: 'Open day' }).click();
+  await expect(strip.locator('[aria-current]')).toHaveAttribute('aria-label', /^Monday/);
+  await expect(strip.locator('[aria-current]')).toBeInViewport();
+
+  // Tapping Today again comes back to today.
+  await page.getByRole('button', { name: 'Today', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible();
+  await expect(strip.locator(`[aria-label*=" ${eaten} of"]`).last()).toBeVisible();
+  await page.getByRole('button', { name: '+250 ml' }).click();
+  await expect(page.getByText('Water goal reached')).toBeVisible();
+  await expect(page.getByText('Water goal reached')).toHaveCount(0);
+  await expect(page.locator('body')).not.toContainText('kcal');
 });

@@ -17,6 +17,9 @@ const utc = (day: Day) => {
 export const daysBetween = (from: Day, to: Day) => Math.round((utc(to) - utc(from)) / 86_400_000);
 export const addDays = (day: Day, n: number): Day => new Date(utc(day) + n * 86_400_000).toISOString().slice(0, 10);
 
+/** Monday of the week a day is in. */
+export const mondayOf = (day: Day): Day => addDays(day, -((new Date(utc(day)).getUTCDay() + 6) % 7));
+
 /** Local noon, for placing a day on a chart or formatting it. */
 export const dayToDate = (day: Day) => new Date(`${day}T12:00:00`);
 

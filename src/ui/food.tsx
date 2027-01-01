@@ -3,10 +3,11 @@ import { dayOf, type Day } from '../core/dates';
 import { fromUnit, toUnit, type EnergyUnit } from '../core/energy';
 import { loadCatalogue, suggest } from '../catalogue';
 import { looksWrong, portion, type FoodItem, type Measure } from '../core/food';
-import { makeEntry, search } from '../core/search';
+import { makeEntry, plain, search } from '../core/search';
 import { mealForHour } from '../core/summary';
-import { MEALS, type FoodLog, type Meal } from '../core/types';
+import { MEALS, type FoodLog, type Meal, type SavedMeal } from '../core/types';
 import { getData, newId, put, remove, useData, write } from '../store';
+import { SavedMealRows } from './meals';
 import { energy, Field, grams, Icon, inRange, NumberField, parseNumber, Segmented, Sheet, show, toast, unitName } from './kit';
 
 const mealOptions = MEALS.map((m) => ({ value: m, label: m }));
@@ -65,7 +66,10 @@ function FoodRow({ food, unit, onPick }: { food: FoodItem; unit: EnergyUnit; onP
   );
 }
 
-export function FoodPicker({ unit, onClose, onPick, onScan, onCustom }: { unit: EnergyUnit; onClose: () => void; onPick: (f: FoodItem) => void; onScan: () => void; onCustom: (name: string) => void }) {
+export function FoodPicker({ title, unit, onClose, onPick, onScan, onCustom, onSavedMeal, onEditMeal }: {
+  title: string; unit: EnergyUnit; onClose: () => void; onPick: (f: FoodItem) => void; onScan: () => void; onCustom: (name: string) => void;
+  onSavedMeal: (m: SavedMeal) => void; onEditMeal: (m: SavedMeal) => void;
+}) {
   const data = useData();
   const [q, setQ] = useState('');
   const { foods, ready } = useSuggestions(q, 40);
@@ -78,8 +82,11 @@ export function FoodPicker({ unit, onClose, onPick, onScan, onCustom }: { unit: 
   }, [data.foods, data.foodLogs]);
   const typing = q.trim() !== '';
   const shown = typing ? foods : recent;
+  const meals = data.savedMeals
+    .filter((m) => plain(q).split(' ').every((w) => plain(m.name).includes(w)))
+    .sort((a, b) => b.savedAt - a.savedAt);
   return (
-    <Sheet title="Add food" onClose={onClose} tall>
+    <Sheet title={title} onClose={onClose} tall>
       <label class="search sticky">
         <Icon name="search" size={18} />
         <input type="search" placeholder="Type a food, such as eggs" aria-label="Search foods" autocomplete="off" autocorrect="off" spellcheck={false} enterkeyhint="search" value={q} onInput={(e) => setQ((e.target as HTMLInputElement).value)} />
@@ -90,6 +97,8 @@ export function FoodPicker({ unit, onClose, onPick, onScan, onCustom }: { unit: 
           <button type="button" class="tile" onClick={() => onCustom('')}><Icon name="plus" />New food</button>
         </div>
       )}
+      {!typing && meals.length > 0 && <h3 class="section">Saved meals</h3>}
+      {meals.length > 0 && <SavedMealRows meals={meals} unit={unit} onLog={onSavedMeal} onEdit={onEditMeal} />}
       {!typing && recent.length > 0 && <h3 class="section">Recent</h3>}
       {shown.length > 0 && (
         <div class="card list" aria-label={typing ? 'Suggestions' : 'Recent foods'} role="group">
@@ -98,7 +107,7 @@ export function FoodPicker({ unit, onClose, onPick, onScan, onCustom }: { unit: 
       )}
       {typing && ready === null && <p class="empty">Loading the food list…</p>}
       {typing && ready === false && <p class="note">The food list couldn’t be loaded, so only your own foods are shown. Connect to the internet and open this again.</p>}
-      {typing && ready === true && foods.length === 0 && <p class="empty">Nothing matches “{q.trim()}”.</p>}
+      {typing && ready === true && foods.length + meals.length === 0 && <p class="empty">Nothing matches “{q.trim()}”.</p>}
       {typing && ready !== null && (
         <button type="button" class="secondary wide" onClick={() => onCustom(q.trim())}>Add “{q.trim()}” as a new food</button>
       )}
@@ -107,13 +116,13 @@ export function FoodPicker({ unit, onClose, onPick, onScan, onCustom }: { unit: 
 }
 
 /** Logs a new portion, or changes one already logged. */
-export function PortionSheet({ food, log, day, unit, onClose, onEditFood }: { food: FoodItem; log?: FoodLog; day: Day; unit: EnergyUnit; onClose: () => void; onEditFood: () => void }) {
+export function PortionSheet({ food, log, meal: preset, day, unit, onClose, onEditFood }: { food: FoodItem; log?: FoodLog; meal?: Meal; day: Day; unit: EnergyUnit; onClose: () => void; onEditFood: () => void }) {
   const last = useRef(
     getData().foodLogs.filter((l) => l.barcode === food.barcode).sort((a, b) => b.at - a.at)[0]?.gramsConsumed,
   ).current;
   const start = log?.gramsConsumed ?? last ?? food.servingSizeG ?? 100;
   const [text, setText] = useState(show(start));
-  const [meal, setMeal] = useState<Meal>(log?.mealType ?? mealForHour(new Date().getHours()));
+  const [meal, setMeal] = useState<Meal>(log?.mealType ?? preset ?? mealForHour(new Date().getHours()));
   const g = parseNumber(text);
   const valid = inRange(g, 0.1, 5000);
   const p = portion(food, valid ? g : 0);
@@ -301,7 +310,7 @@ export async function repeatLogs(logs: FoodLog[], day: Day, message: string) {
   toast(message, () => void remove('foodLogs', ...copies.map((c) => c.id)));
 }
 
-export async function deleteWithUndo(table: 'foodLogs' | 'exercises' | 'weights', row: { id: string }, message: string) {
+export async function deleteWithUndo(table: 'foodLogs' | 'exercises' | 'weights' | 'savedMeals', row: { id: string }, message: string) {
   await remove(table, row.id);
   toast(message, () => void write([{ table, put: [row as never] }]));
 }

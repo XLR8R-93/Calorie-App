@@ -5,6 +5,9 @@ import type { FoodItem } from './food';
 export const MEALS = ['Breakfast', 'Lunch', 'Dinner', 'Snack'] as const;
 export type Meal = (typeof MEALS)[number];
 
+export const ACCENTS = ['green', 'teal', 'blue', 'purple', 'pink'] as const;
+export type Accent = (typeof ACCENTS)[number];
+
 export interface UserProfile {
   id: 'me';
   heightCm: number;
@@ -14,6 +17,9 @@ export interface UserProfile {
   preferredUnit: EnergyUnit;
   proteinFloorG: number;
   dailyWaterGoalMl: number;
+  /** What the app calls the person. Empty if they'd rather not say, missing if they haven't been asked. */
+  name?: string;
+  accent?: Accent;
 }
 export interface GoalRecord {
   id: string;
@@ -49,6 +55,15 @@ export interface FoodLog {
   carbsG: number;
   fatG: number;
 }
+/** Several foods logged together in one tap, such as a usual breakfast. */
+export interface SavedMeal {
+  id: string;
+  name: string;
+  mealType: Meal;
+  savedAt: number;
+  items: SavedItem[];
+}
+export type SavedItem = Omit<FoodLog, 'id' | 'day' | 'at' | 'mealType'>;
 export interface ExerciseLog {
   id: string;
   day: Day;
@@ -70,9 +85,10 @@ export interface Data {
   pending: PendingBarcode[];
   foodLogs: FoodLog[];
   exercises: ExerciseLog[];
+  savedMeals: SavedMeal[];
 }
-export const TABLES = ['profile', 'goals', 'weights', 'water', 'foods', 'pending', 'foodLogs', 'exercises'] as const;
+export const TABLES = ['profile', 'goals', 'weights', 'water', 'foods', 'pending', 'foodLogs', 'exercises', 'savedMeals'] as const;
 export type Table = (typeof TABLES)[number];
 export const emptyData = (): Data => ({
-  profile: [], goals: [], weights: [], water: [], foods: [], pending: [], foodLogs: [], exercises: [],
+  profile: [], goals: [], weights: [], water: [], foods: [], pending: [], foodLogs: [], exercises: [], savedMeals: [],
 });

@@ -14,7 +14,11 @@ const REQUIRED: Record<Table, Record<string, 'string' | 'number' | 'boolean'>> =
   pending: { id: 'string', barcode: 'string', scannedDate: 'number', status: 'string', attempts: 'number' },
   foodLogs: { id: 'string', day: 'string', at: 'number', mealType: 'string', barcode: 'string', foodName: 'string', gramsConsumed: 'number', calculatedKcal: 'number', proteinG: 'number', carbsG: 'number', fatG: 'number' },
   exercises: { id: 'string', day: 'string', at: 'number', activityName: 'string', durationMinutes: 'number', metValue: 'number', calculationMethod: 'string', netCaloriesBurned: 'number' },
+  savedMeals: { id: 'string', name: 'string', mealType: 'string', savedAt: 'number' },
 };
+const ITEM = { barcode: 'string', foodName: 'string', gramsConsumed: 'number', calculatedKcal: 'number', proteinG: 'number', carbsG: 'number', fatG: 'number' };
+const has = (r: unknown, fields: Record<string, string>) =>
+  !!r && typeof r === 'object' && Object.entries(fields).every(([k, t]) => typeof (r as Record<string, unknown>)[k] === t);
 
 /** Throws a readable error unless every record is usable, so a bad file never half-restores. */
 export function fromBackup(text: string): Data {
@@ -28,14 +32,16 @@ export function fromBackup(text: string): Data {
   if (json.version !== 1) throw new Error('That backup was made by a newer version of the app.');
   const out = emptyData();
   for (const table of TABLES) {
-    const rows = json.data[table];
+    // Backups made before saved meals existed don't have that list.
+    const rows = json.data[table] ?? (table === 'savedMeals' ? [] : undefined);
     const ok =
       Array.isArray(rows) &&
-      rows.every((r) => r && typeof r === 'object' && Object.entries(REQUIRED[table]).every(([k, t]) => typeof r[k] === t));
+      rows.every((r) => has(r, REQUIRED[table]) && (table !== 'savedMeals' || (Array.isArray(r.items) && r.items.every((i: unknown) => has(i, ITEM)))));
     if (!ok) throw new Error('That backup is damaged, so nothing was changed.');
     (out[table] as unknown[]) = rows as unknown[];
   }
-  if (out.profile.length !== 1 || out.weights.length === 0) throw new Error('That backup is damaged, so nothing was changed.');
+  const name: unknown = out.profile[0]?.name;
+  if (out.profile.length !== 1 || out.weights.length === 0 || (name !== undefined && typeof name !== 'string')) throw new Error('That backup is damaged, so nothing was changed.');
   return out;
 }
 
