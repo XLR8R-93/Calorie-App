@@ -179,6 +179,7 @@ test('an update keeps everything logged before it, and asks for a name once', as
 
   await page.getByRole('button', { name: 'Profile' }).click();
   await page.getByRole('radio', { name: 'Purple' }).check();
+  // Straight away, because nobody waits before closing an app.
   await page.reload();
   await expect(page.getByRole('heading', { name: /, Alex$/ })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-accent', 'purple');

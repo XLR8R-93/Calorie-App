@@ -40,6 +40,8 @@ export async function write(changes: { table: Table; put?: Row<Table>[]; remove?
     for (const row of c.put ?? []) void tx.objectStore(c.table).put(row);
     for (const key of c.remove ?? []) void tx.objectStore(c.table).delete(key);
   }
+  // Saves straight away, so closing the app right after a tap doesn't lose it.
+  tx.commit();
   await tx.done;
   const next = { ...data };
   for (const c of changes) {
@@ -60,6 +62,7 @@ export async function replaceAll(next: Data) {
     void tx.objectStore(t).clear();
     for (const row of next[t]) void tx.objectStore(t).put(row);
   }
+  tx.commit();
   await tx.done;
   data = next;
   changed();
