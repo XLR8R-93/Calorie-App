@@ -10,4 +10,4 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: 24, cache: npm }
       - run: npm ci && npx vite build
-      - run: npx playwright test diag --project webkit
+      - run: pip --version || true; touch /tmp/barcode.mjpeg; LIVE=1 npx playwright test diag --workers 1 --grep-invert xyz

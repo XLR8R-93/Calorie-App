@@ -1,23 +1,20 @@
 import { test } from '@playwright/test';
-const U = 'https://au.openfoodfacts.org/api/v3/product/3017624010701.json?fields=code,product_name';
-for (const sw of ['allow', 'block'] as const) test.describe(sw, () => {
-  test.use({ serviceWorkers: sw });
-  test('d', async ({ page }) => {
-    const ev: string[] = [];
-    page.on('console', (m) => ev.push(`c:${m.type()}:${m.text()}`));
-    page.on('requestfailed', (r) => ev.push(`f:${r.url()}:${r.failure()?.errorText}`));
-    page.on('response', (r) => r.url().includes('openfood') && ev.push(`r:${r.status()}`));
-    await page.goto('./');
-    await page.waitForTimeout(1500); await page.reload(); await page.waitForTimeout(500);
-    const out = await page.evaluate(async (u) => {
-      const o: string[] = [`ctl:${!!navigator.serviceWorker?.controller}`];
-      for (const [n, init] of [['plain', {}], ['signal', { signal: AbortSignal.timeout(10000) }], ['nostore', { cache: 'no-store' }]] as [string, RequestInit][]) {
-        const t = performance.now();
-        try { const r = await fetch(u, init); o.push(`${n}:${r.status}:${(await r.text()).slice(0, 60)}`); } catch (e) { o.push(`${n}:${e}`); }
-        o.push(String(Math.round(performance.now() - t)));
-      }
-      return o;
-    }, U);
-    console.log(`\n::notice title=diag ${sw}::${JSON.stringify([out, ev]).replace(/[\r\n]/g, ' ')}`);
-  });
+import { signUp, typeBarcode } from './helpers';
+test.describe.configure({ mode: 'serial' });
+for (const code of ['9300000000019', '3017624010701']) test(code, async ({ page, context }, info) => {
+  const ev: string[] = [];
+  page.on('console', (m) => ev.push(`c:${m.text()}`));
+  page.on('requestfailed', (r) => ev.push(`f:${r.failure()?.errorText}`));
+  context.on('response', (r) => { if (r.url().includes('openfood')) ev.push(`r:${r.status()}:${JSON.stringify(r.headers())}`); });
+  await page.addInitScript(() => Object.defineProperty(navigator, 'mediaDevices', { value: undefined }));
+  await signUp(page);
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => {}));
+  await page.reload();
+  const t = Date.now();
+  await typeBarcode(page, code);
+  await page.locator('.viewfinder, .typed').first().waitFor({ state: 'detached', timeout: 14000 }).catch(() => {});
+  const took = Date.now() - t;
+  const txt = (await page.locator('dialog, .banner').allInnerTexts()).join('|').replace(/\n/g, '/').slice(0, 300);
+  const raw = await page.evaluate(async (c) => { const r = await fetch(`https://au.openfoodfacts.org/api/v3/product/${c}.json?fields=code,nutriments`).catch((e) => e); return r.status ? `${r.status} ${(await r.text()).slice(0, 300)}` : String(r); }, code);
+  console.log(`\n::notice title=${info.project.name} ${code}::${JSON.stringify({ took, txt, raw, ev }).slice(0, 2500)}`);
 });
