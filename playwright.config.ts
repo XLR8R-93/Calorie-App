@@ -1,3 +1,4 @@
+import { resolve } from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
 
 // WebKit is the engine Safari uses. Chromium adds a fake camera for the scanner test.
@@ -24,7 +25,7 @@ export default defineConfig({
         permissions: ['camera'],
         launchOptions: {
           executablePath: local || undefined,
-          args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--use-file-for-fake-video-capture=/tmp/barcode.mjpeg'],
+          args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', `--use-file-for-fake-video-capture=${resolve('e2e/barcode.mjpeg')}`],
         },
       },
     },

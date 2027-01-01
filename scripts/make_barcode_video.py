@@ -21,5 +21,5 @@ tag = tag.rotate(7, expand=True, fillcolor="#b9a58a", resample=Image.BICUBIC)
 img.paste(tag, ((1280 - tag.width) // 2, (720 - tag.height) // 2))
 img = Image.blend(img.filter(ImageFilter.GaussianBlur(0.8)), Image.effect_noise(img.size, 60).convert("RGB"), 0.12)
 with open(sys.argv[1], "wb") as f:
-    for _ in range(3):
-        img.save(f, "JPEG", quality=85)
+    for _ in range(2):
+        img.save(f, "JPEG", quality=60)
