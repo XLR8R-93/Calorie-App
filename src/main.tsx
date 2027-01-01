@@ -1,4 +1,5 @@
 import { render } from 'preact';
+import { loadCatalogue } from './catalogue';
 import { startQueue } from './pending';
 import { openStore } from './store';
 import './styles.css';
@@ -11,6 +12,8 @@ openStore().then(
   () => {
     render(<App />, root);
     startQueue();
+    // Ready before the first letter is typed, without slowing down opening the app.
+    setTimeout(() => void loadCatalogue().catch(() => {}), 1500);
   },
   () => {
     root.textContent = 'The app couldn’t open its storage. Close it and open it again. If that doesn’t help, restart the phone.';

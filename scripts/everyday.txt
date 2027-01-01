@@ -1,0 +1,280 @@
+# Foods people log most, likeliest first within each group. They get a plain name and come first in the suggestions.
+# Plain name | name that build_basics.py would otherwise give | amount to start on, if not the usual one (add =grams for a new one)
+Egg, boiled | Egg, hard-boiled
+Egg, fried | Egg, fried, added fat
+Egg, scrambled | Egg, scrambled, with cow's milk, no added fat | 2 eggs with milk=120
+Egg, poached | Egg, poached, no added fat
+Egg, raw | Egg, raw
+Omelette, plain | Omelette, chicken egg, no added fat | 2 eggs=100
+Omelette, cheese | Egg, scrambled or omelette, with cheese | 2 eggs with cheese=130
+Egg white, cooked | Egg white, cooked
+Bread, white | Bread, white, commercial
+Bread, wholemeal | Bread, wholemeal, commercial
+Bread, multigrain | Bread, mixed grain, commercial
+Toast, white | Bread, white, commercial, toasted
+Toast, wholemeal | Bread, wholemeal, commercial, toasted
+Bread roll, white | Bread roll, white, commercial
+Wrap or tortilla, plain | Bread, flat wrap, white, commercial
+Pita or Lebanese bread | Bread, flat (pita or Lebanese), white, commercial
+Naan bread | Bread, flat, naan
+Bagel, plain | Bagel, from white flour, commercial
+Croissant, plain | Croissant, plain, unfilled
+Croissant, ham and cheese | Croissant, with ham & cheese
+English muffin, toasted | Muffin, English style, white, commercial, toasted
+Crumpet, toasted | Crumpet, white, commercial, toasted
+Porridge, made with milk | Porridge, rolled oats, made with cow's milk
+Porridge, made with water | Porridge, rolled oats, made with water
+Oats, rolled, dry | Oats, rolled, uncooked | ½ cup
+Wheat biscuits (like Weet-Bix) | Breakfast cereal, whole wheat, biscuit, added vitamins B1, B2, B3 & folate & Fe
+Corn flakes | Breakfast cereal, corn, flakes, added vitamins B1, B2, B3 & folate & Fe
+Puffed rice cereal (like Rice Bubbles) | Breakfast cereal, rice, puffed or popped, added vitamins B1, B2, B3 & folate & Fe
+Muesli, toasted | Muesli, toasted, unfortified
+Muesli, natural | Muesli, untoasted or natural style, unfortified
+Apple | Apple, raw
+Banana | Banana, raw
+Orange | Orange, raw | fruit (small
+Mandarin | Mandarin, raw
+Strawberries | Strawberry, raw | cup
+Blueberries | Blueberry, raw | ½ cup
+Raspberries | Raspberry, raw | ½ cup
+Grapes | Grape, raw | cup
+Watermelon | Melon, watermelon, raw | cup
+Rockmelon | Melon, rockmelon (cantaloupe), raw | cup
+Mango | Mango, raw
+Pineapple | Pineapple, raw | slice (round
+Pear | Pear, raw
+Peach | Peach, yellow, raw, with skin | peach (small
+Nectarine | Nectarine, yellow, raw, with skin
+Plum | Plum, raw
+Cherries | Cherry, raw
+Kiwifruit, green | Kiwifruit, green (hayward), raw
+Avocado | Avocado, raw
+Lemon | Lemon, raw
+Passionfruit | Passionfruit, raw
+Apricot | Apricot, raw
+Dates, dried | Date, dried | date
+Sultanas | Sultana | box
+Tomato | Tomato, raw | medium tomato
+Cherry tomatoes | Tomato, cherry or grape, raw
+Cucumber | Cucumber, raw
+Lettuce | Lettuce, raw | cup
+Baby spinach | Spinach, baby, fresh, raw
+Spinach, cooked | Spinach, fresh, boiled or steamed | ½ cup
+Carrot, raw | Carrot, raw
+Carrot, cooked | Carrot, boiled or steamed
+Broccoli, cooked | Broccoli, fresh, boiled or steamed | ½ cup
+Cauliflower, cooked | Cauliflower, boiled or steamed | ½ cup
+Green beans, cooked | Bean, green, boiled or steamed | ½ cup
+Peas, cooked | Pea, green, cooked, no added fat | ½ cup
+Corn, cooked | Corn, boiled or steamed
+Capsicum, raw | Capsicum, raw
+Onion, raw | Onion, mature, raw
+Mushrooms, raw | Mushroom, common, raw
+Mushrooms, fried | Mushroom, common, roasted, fried or grilled, added fat | ½ cup
+Zucchini, cooked | Zucchini, green skin, boiled or steamed
+Pumpkin, roasted | Pumpkin, peeled, roasted, fried or grilled, added fat
+Celery, raw | Celery, raw
+Asparagus, cooked | Asparagus, green, boiled or steamed
+Potato, boiled | Potato, peeled, boiled or steamed
+Potato, mashed | Potato, mashed, with cow's milk & butter or dairy blend
+Potato, roasted | Potato, peeled, roasted, fried or grilled, added fat
+Hot chips (fries), takeaway | Potato, chips, takeaway outlet, deep fried, blended oil, salted | small takeaway
+Hot chips (fries), homemade | Potato, chips, homemade, deep fried or fried, added fat | cup
+Oven chips (fries), baked | Potato, chips, frozen, baked or roasted, no added fat | cup
+Potato wedges, baked | Potato, wedges, frozen, baked or roasted
+Hash brown | Potato, hash brown, frozen, cooked
+Potato chips (crisps), salted | Potato crisps or chips, plain, salted | packet (single serve from
+Corn chips | Corn chips, plain, salted
+Sweet potato, boiled | Sweet potato, orange flesh, peeled, boiled or steamed
+Sweet potato, roasted | Sweet potato, orange flesh, peeled, roasted, fried or grilled, added fat
+Garden salad, no dressing | Salad, garden, no added dressing
+Coleslaw | Salad, coleslaw, commercial, added dressing
+Potato salad | Salad, potato, commercial, added dressing
+Greek salad, no dressing | Salad, greek, no added dressing
+Rice, white, cooked | Rice, white, cooked
+Rice, brown, cooked | Rice, brown, cooked
+Fried rice | Fried rice, commercial
+Pasta, cooked | Pasta, white, plain, boiled, no added salt
+Pasta, wholemeal, cooked | Pasta, wholemeal, plain, boiled, no added salt
+Spaghetti bolognese | Pasta dish, homemade, bolognese sauce
+Pasta carbonara | Pasta dish, homemade, carbonara sauce
+Pasta with tomato sauce | Pasta dish, homemade, tomato based sauce
+Lasagne, beef | Lasagne (Lasagna), beef, homemade
+Macaroni and cheese | Macaroni & cheese, homemade
+Instant noodles, cooked | Noodle, wheat, instant, flavoured, boiled, drained
+Egg noodles, cooked | Noodle, wheat with egg, boiled, drained
+Rice noodles, cooked | Noodle, rice stick, boiled, drained
+Quinoa, cooked | Quinoa, cooked
+Couscous, cooked | Couscous, cooked
+Chicken breast, cooked | Chicken, breast, lean, roasted, fried or grilled, no added fat
+Chicken thigh, cooked | Chicken, thigh, lean, roasted, fried or grilled, no added fat
+Chicken drumstick, cooked, with skin | Chicken, drumstick, lean, skin & fat, roasted, fried or grilled, no added fat
+Chicken wing, cooked, with skin | Chicken, wing, lean, skin & fat, roasted, fried or grilled, no added fat
+BBQ or roast chicken, with skin | Chicken, barbecued, with skin, commercial | thigh
+BBQ or roast chicken, no skin | Chicken, barbecued, without skin, commercial | thigh
+Chicken schnitzel | Chicken, schnitzel, breadcrumb coating, cooked | schnitzel
+Chicken nuggets | Chicken, nugget, frozen, cooked
+Chicken mince, cooked | Chicken, mince, cooked
+Chicken breast, raw | Chicken, breast, lean, raw
+Chicken curry | Curry, homemade, chicken, curry powder base
+Chicken stir-fry | Stir-fry, homemade, chicken
+Steak, cooked, trimmed | Beef, steak, lean, roasted, fried or grilled, no added fat
+Steak, cooked, with fat | Beef, steak, no fat removed, roasted, fried or grilled, no added fat
+Mince, beef, cooked | Beef, mince, cooked, no added fat
+Mince, beef, raw | Beef, mince, raw
+Roast beef | Beef, roast, lean, baked or roasted, added fat
+Lamb chop, cooked | Lamb, chop, lean, roasted, fried or grilled, no added fat
+Roast lamb | Lamb, roast, lean, baked or roasted, added fat
+Pork chop, cooked | Pork, chop, lean, roasted, fried or grilled, no added fat
+Roast pork | Pork, roast, lean, baked or roasted, added fat
+Pork belly, cooked | Pork, belly, cooked | piece (small
+Sausage, beef, cooked | Sausage, beef, cooked
+Sausage, pork, cooked | Sausage, pork, cooked
+Sausage, chicken, cooked | Sausage, chicken, cooked
+Bacon, cooked, trimmed | Bacon, middle rasher, lean, cooked
+Bacon, cooked, with fat | Bacon, middle rasher, no fat removed, cooked
+Bacon and egg roll | Bacon & egg roll
+Ham, sliced | Ham, leg, lean
+Salami | Salami
+Turkey, cooked | Turkey, lean, roasted, fried or grilled, no added fat
+Meatball or rissole, beef | Meatball or rissole, beef mince, homemade, cooked
+Salmon, cooked | Salmon, roasted, fried or grilled, no added fat
+Salmon, smoked | Salmon, smoked, sliced | slice
+Salmon, canned | Salmon, unflavoured, canned, drained | can (ind
+Tuna, canned in water | Tuna, unflavoured, canned in water, drained | can (ind
+Tuna, canned, flavoured | Tuna, flavoured, canned, drained | can (ind
+Fish, white, grilled | Fish, white flesh, roasted, fried or grilled, no added fat
+Fish, battered and fried | Fish, white flesh, battered, takeaway outlet, deep fried
+Fish fingers, cooked | Fish finger, crumbed, frozen, cooked
+Prawns, cooked | Prawn, king or medium, flesh, boiled, microwaved, steamed or poached
+Calamari, crumbed and fried | Squid or calamari, crumbed, takeaway outlet, deep fried
+Tofu, firm | Tofu (soy bean curd), firm, as purchased
+Chickpeas, canned | Chickpea, canned, drained
+Lentils, cooked | Lentil, dried, cooked
+Kidney beans, canned | Bean, red kidney, canned, drained
+Hummus | Dip, hummus (hommus), commercial
+Guacamole | Dip, avocado or guacamole, homemade
+Almonds, raw | Nut, almond, raw/natural, unsalted
+Almonds, roasted and salted | Nut, almond, roasted, salted | handful
+Cashews, roasted and salted | Nut, cashew, roasted, salted
+Cashews, raw | Nut, cashew, raw/natural, unsalted
+Peanuts, roasted and salted | Nut, peanut, roasted, salted
+Walnuts | Nut, walnut, raw/natural, unsalted | handful
+Pistachios, salted | Nut, pistachio, roasted, salted
+Macadamias, raw | Nut, macadamia, raw/natural, unsalted
+Mixed nuts, salted | Mixed nuts, with peanuts, salted
+Milk, full cream | Milk, full cream | cup
+Milk, light | Milk, reduced fat (~1%)
+Milk, skim | Milk, skim (~0.1% fat)
+Milk, lactose free | Milk, full cream, lactose free
+Almond milk | Almond beverage
+Soy milk | Soy beverage, regular fat (~3%)
+Oat milk | Oat beverage
+Cheese, cheddar (tasty) | Cheese, cheddar, natural, plain | slice (sandwich
+Cheese, mozzarella | Cheese, mozzarella | slice (sandwich
+Cheese, feta | Cheese, fetta (feta)
+Cheese, parmesan | Cheese, parmesan, fresh
+Cheese, cottage | Cheese, cottage
+Cheese, ricotta | Cheese, ricotta
+Cheese, haloumi | Cheese, haloumi (halloumi)
+Cheese, brie | Cheese, brie
+Cream cheese | Cheese, cream, plain
+Yoghurt, natural | Yoghurt, natural, regular fat (~4%) | tub (chobani
+Yoghurt, Greek | Yoghurt, natural, greek style (~10% fat) | tub (chobani
+Yoghurt, fruit | Yoghurt, flavoured/added fruit, regular fat (4%) | tub (chobani
+Yoghurt, fruit, low fat | Yoghurt, flavoured/added fruit, reduced fat (2%) | tub (chobani
+Cream, thickened | Cream, thickened
+Sour cream | Cream, sour, dairy
+Custard, vanilla | Custard, dairy, vanilla, commercial
+Butter | Butter, plain, salted
+Margarine | Margarine spread
+Olive oil | Oil, olive
+Vegetable oil | Oil, vegetable
+Peanut butter | Peanut butter, added sugar & salt
+Honey | Honey
+Vegemite | Spread, yeast, vegemite | teaspoon
+Chocolate hazelnut spread (like Nutella) | Spread, hazelnut & chocolate flavoured
+Jam, strawberry or berry | Jam, berry
+Sugar, white | Sugar, white, granulated or lump | teaspoon
+Mayonnaise | Mayonnaise, regular fat, commercial
+Tomato sauce | Sauce, tomato, commercial, regular
+BBQ sauce | Sauce, barbecue, commercial
+Soy sauce | Sauce, soy, commercial
+Sweet chilli sauce | Sauce, sweet chilli (chili), commercial
+Gravy | Gravy, prepared
+Chia seeds | Seed, chia, dried
+Coffee, flat white, latte or cappuccino, full cream milk | Coffee (flat white, cappuccino or latte), single shot & regular fat cow's milk
+Coffee, flat white, latte or cappuccino, skim milk | Coffee (flat white, cappuccino or latte), single shot & skim cow's milk
+Coffee, flat white, latte or cappuccino, soy milk | Coffee (flat white, cappuccino or latte), single shot & soy milk
+Coffee, flat white, latte or cappuccino, oat milk | Coffee (flat white, cappuccino or latte), single shot & oat or rice milk
+Coffee, flat white, latte or cappuccino, almond milk | Coffee (flat white, cappuccino or latte), single shot & almond or coconut milk
+Coffee, mocha | Coffee, mocha, single shot & cow's milk
+Coffee, long black | Coffee, long black, single shot
+Coffee, instant, black | Coffee, black, from instant coffee powder
+Tea, black, no milk | Tea, black
+Tea, green | Tea, green
+Hot chocolate | Beverage, chocolate flavour, made with drinking chocolate & cow's milk
+Milo with milk | Beverage, chocolate flavour, made with Milo powder & cow's milk
+Flavoured milk | Flavoured milk, cow's, regular fat
+Water | Water, tap | cup
+Orange juice | Juice, orange, commercial
+Apple juice | Juice, apple, commercial
+Cola (like Coke) | Soft drink, cola flavour
+Cola, no sugar (like Coke Zero) | Soft drink, cola flavour, intense sweetened or diet
+Lemonade or fruit soft drink | Soft drink, fruit flavours
+Energy drink | Energy drink
+Smoothie, milk and fruit | Smoothie, made with cow's milk & added fruit
+Wine, red | Wine, red
+Wine, white | Wine, white
+Sparkling wine or champagne | Wine, white, sparkling
+Beer | Beer, full strength (alcohol 4-4.9% v/v)
+Cider | Cider, apple, alcoholic
+Spirits (vodka, gin, rum, whisky) | Spirit, all types
+Chocolate, milk | Chocolate, milk | row
+Chocolate, dark | Chocolate, dark, high cocoa solids, <60% cocoa solids | row
+Ice cream, vanilla | Ice cream, vanilla flavour | scoop
+Ice cream, chocolate | Ice cream, chocolate or coffee flavour | scoop
+Biscuit, sweet, plain | Biscuit, sweet, plain, commercial
+Biscuit, choc chip | Biscuit, sweet, chocolate chip, commercial
+Biscuit, Anzac | Biscuit, sweet, Anzac style, commercial
+Cracker, plain | Biscuit, savoury, wheat, plain
+Rice cake, plain | Biscuit, savoury, rice cake, plain | thick rice cake
+Cake, chocolate, iced | Cake, chocolate, commercial, iced
+Cake, carrot, iced | Cake, carrot, commercial, iced
+Cheesecake | Cake, cheesecake, biscuit base, plain, commercial
+Lamington | Cake, lamington, unfilled | lamington (square
+Muffin, blueberry or berry | Muffin, cake-style, berry
+Muffin, chocolate | Muffin, cake-style, chocolate or choc-chip
+Scone with jam and cream | Scone, plain, topped with jam & cream
+Scone, plain | Scone, plain, commercial
+Donut, iced | Doughnut (donut), unfilled, with icing
+Pikelet | Pikelet, plain, homemade
+Pavlova with cream and fruit | Pavlova, topped with whipped cream & fresh fruit
+Popcorn, salted | Popcorn, plain, salted
+Lollies, jelly | Lolly, jelly varieties
+Muesli bar | Bar, muesli or snack, plain or with dried fruit
+Meat pie | Pie, savoury, meat, commercial | pie (ind
+Sausage roll | Sausage roll, commercial
+Burger, beef, with cheese and salad | Hamburger, beef patty, cheese & salad, homemade
+Burger, chicken, takeaway | Chicken burger, takeaway
+Pizza, cheese | Pizza, cheese, takeaway | slice
+Pizza, ham or bacon | Pizza, ham/bacon, takeaway | slice
+Pizza, vegetable | Pizza, vegetable, takeaway | slice
+Kebab, meat, with salad | Kebab wrap, meat, with salad, takeaway
+Taco, beef | Taco, hard shell, beef
+Nachos with meat | Nachos, with meat
+Sushi, salmon | Sushi, salmon
+Sushi, chicken | Sushi, chicken
+Dumplings, meat, steamed | Dumpling, savoury, meat, steamed, boiled or microwaved | small dumpling
+Dim sim, steamed | Dim sim, vegetable & meat filling, frozen, microwaved or steamed
+Dim sim, fried | Dim sim, vegetable &/or meat filling, takeaway style, deep fried
+Spring roll | Spring roll, vegetable filling, takeaway, deep fried
+Sandwich, ham and cheese | Sandwich or roll, ham & cheese
+Sandwich, chicken and salad | Sandwich or roll, chicken & salad
+Sandwich, tuna and salad | Sandwich or roll, tuna & salad
+Sandwich, egg | Sandwich or roll, egg
+Sandwich, Vegemite | Sandwich or roll, vegemite
+Toasted cheese sandwich | Sandwich or roll, cheese, toasted
+Soup, pumpkin | Soup, pumpkin, homemade
+Soup, chicken and vegetable | Soup, chicken & vegetable, homemade
+Soup, tomato | Soup, tomato, homemade

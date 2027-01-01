@@ -1,3 +1,4 @@
+import { listedProduct, loadCatalogue } from './catalogue';
 import { lookupBarcode, type FoodItem, type LookupResult } from './core/food';
 import type { PendingBarcode } from './core/types';
 import { getData, newId, put, write } from './store';
@@ -17,6 +18,10 @@ export async function scan(barcode: string): Promise<ScanResult> {
   const result = await lookupBarcode(barcode);
   if (result.kind === 'found') await put('foods', result.food);
   if (result.kind !== 'offline' && result.kind !== 'busy') return result;
+  // No answer from the internet, but the product may be in the list that comes with the app.
+  await loadCatalogue().catch(() => {});
+  const listed = listedProduct(barcode);
+  if (listed) return { kind: 'found', food: listed };
   if (!getData().pending.some((p) => p.barcode === barcode)) {
     await put('pending', { id: newId(), barcode, scannedDate: Date.now(), status: 'pending', attempts: 0 });
   }

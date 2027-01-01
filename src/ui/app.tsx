@@ -106,7 +106,7 @@ export function App() {
           onClose={close}
           onPick={(food) => setOpen({ type: 'portion', food })}
           onScan={() => setOpen({ type: 'scan' })}
-          onCustom={() => setOpen({ type: 'custom', initial: {} })}
+          onCustom={(name) => setOpen({ type: 'custom', initial: { name } })}
         />
       )}
       {open?.type === 'portion' && (

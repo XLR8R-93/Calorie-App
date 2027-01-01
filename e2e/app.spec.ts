@@ -56,7 +56,7 @@ test('set up, log food, exercise, water and weight', async ({ page }) => {
   await page.getByLabel('Target weight').fill('40');
   await expect(page.getByText(/below the healthy range/)).toBeVisible();
   await page.getByLabel('Target weight').fill('64');
-  await expect(page.locator('.preview')).toContainText('kcal a day');
+  await expect(page.locator('.preview')).toContainText('cals a day');
   await page.getByRole('button', { name: 'Start goal' }).click();
   await expect(page.getByText('69.4 → 64 kg')).toBeVisible();
 
@@ -74,8 +74,8 @@ test('kilojoule entry, saved for the next scan', async ({ page }) => {
   await expect(page.getByText('Give it a name.')).toBeVisible();
   await page.getByLabel('Name').fill('Lamington');
   await page.getByLabel('Energy', { exact: false }).first().fill('1464');
-  await expect(page.getByText('= 350 kcal')).toBeVisible();
-  await page.getByRole('radio', { name: 'kcal' }).check();
+  await expect(page.getByText('= 350 cals')).toBeVisible();
+  await page.getByRole('radio', { name: 'cals' }).check();
   await expect(page.getByLabel('Energy', { exact: false }).first()).toHaveValue('349.9');
   await page.getByRole('button', { name: 'Save food' }).click();
   await page.getByRole('button', { name: 'Log food' }).click();
@@ -120,4 +120,51 @@ test('repeat, same as yesterday, delete and undo', async ({ page }) => {
   await expect(rows).toHaveCount(1);
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect(rows).toHaveCount(2);
+});
+
+test('suggests foods while typing, with amounts', async ({ page }) => {
+  await signUp(page);
+  await expect(page.locator('body')).not.toContainText('kcal');
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await page.getByRole('button', { name: 'Add food' }).click();
+  const search = page.getByLabel('Search foods');
+  const list = page.getByRole('group', { name: 'Suggestions' });
+  // Clicking waits for the sheet to open, as a person would.
+  await search.click();
+  await search.pressSequentially('eg');
+  await expect(list.getByRole('button').first()).toContainText('Egg, boiled');
+  await expect(list.getByRole('button').first()).toContainText('1 egg, 47 g');
+  await expect(list.getByRole('button').first()).toContainText('64 cals');
+  await search.fill('weetbix');
+  await expect(list).toContainText('Sanitarium');
+  await search.fill('banana');
+  await list.getByRole('button', { name: /^Banana\b/ }).first().click();
+  await expect(page.getByRole('textbox', { name: 'Grams' })).toHaveValue('127.4');
+  await page.getByRole('button', { name: 'small banana' }).click();
+  await expect(page.locator('.big')).toContainText('68 cals');
+  await page.getByRole('button', { name: 'Log food' }).click();
+  await expect(page.locator('.swipe')).toContainText('Banana');
+
+  // A name that isn't listed carries over to the form, where suggestions keep coming.
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await page.getByRole('button', { name: 'Add food' }).click();
+  await page.getByLabel('Search foods').fill('Nan’s secret stew');
+  await page.getByRole('button', { name: /as a new food/ }).click();
+  await expect(page.getByLabel('Name')).toHaveValue('Nan’s secret stew');
+  await page.getByLabel('Name').fill('boiled eg');
+  await list.getByRole('button', { name: /Egg, boiled/ }).click();
+  await expect(page.getByRole('heading', { name: 'Egg, boiled' })).toBeVisible();
+  await expect(page.locator('body')).not.toContainText('kcal');
+});
+
+test('suggestions work offline', async ({ page, context }) => {
+  test.skip(test.info().project.name === 'webkit', 'Needs the service worker, which is blocked in this project');
+  await signUp(page);
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => {}));
+  await context.setOffline(true);
+  await page.reload();
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await page.getByRole('button', { name: 'Add food' }).click();
+  await page.getByLabel('Search foods').fill('avo');
+  await expect(page.getByRole('group', { name: 'Suggestions' })).toContainText('Avocado');
 });

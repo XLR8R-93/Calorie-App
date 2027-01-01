@@ -6,7 +6,7 @@ import { repeatable, summarise } from '../core/summary';
 import type { ExerciseLog, FoodLog } from '../core/types';
 import { newId, put, remove, useData } from '../store';
 import { deleteWithUndo, repeatLogs, timeOn } from './food';
-import { energy, grams, Icon, SwipeRow, toast } from './kit';
+import { energy, grams, Icon, SwipeRow, toast, unitName } from './kit';
 
 export type TodayAction =
   | { type: 'scan' | 'food' | 'exercise' | 'goal' | 'pending' }
@@ -27,7 +27,7 @@ function Ring({ remaining, total, unit }: { remaining: number; total: number; un
       </svg>
       <div class="ring-text">
         <b>{energy(Math.abs(remaining), unit)}</b>
-        <span>{unit} {over ? 'over' : 'left'}</span>
+        <span>{unitName(unit)} {over ? 'over' : 'left'}</span>
       </div>
     </div>
   );
@@ -168,7 +168,7 @@ export function Today({ today, day, setDay, act }: { today: Day; day: Day; setDa
             food ? (
               <SwipeRow
                 key={food.id}
-                label={`${food.foodName}, ${energy(food.calculatedKcal, unit)} ${unit}. Change portion`}
+                label={`${food.foodName}, ${energy(food.calculatedKcal, unit)} ${unitName(unit)}. Change portion`}
                 onTap={() => act({ type: 'editLog', log: food })}
                 actions={[
                   { label: 'Repeat', icon: 'repeat', run: () => void repeatLogs([food], today, `${food.foodName} logged again${day === today ? '' : ' today'}`) },
@@ -181,7 +181,7 @@ export function Today({ today, day, setDay, act }: { today: Day; day: Day; setDa
             ) : (
               <SwipeRow
                 key={ex!.id}
-                label={`${ex!.activityName}, ${energy(ex!.netCaloriesBurned, unit)} ${unit} burned. Change`}
+                label={`${ex!.activityName}, ${energy(ex!.netCaloriesBurned, unit)} ${unitName(unit)} burned. Change`}
                 onTap={() => act({ type: 'editExercise', log: ex! })}
                 actions={[{ label: 'Delete', icon: 'trash', danger: true, run: () => void deleteWithUndo('exercises', ex!, 'Deleted') }]}
               >

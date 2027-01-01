@@ -21,8 +21,19 @@ The app refuses goals below a BMI of 18.5 and ages under 18.
 - **By activity:** `(MET − 1) × 3.5 × kg ÷ 200` kcal a minute. MET values come from the 2024 Compendium.
 - **By heart rate:** the Keytel formula, used at 90 bpm and above. Keytel gives total calories including resting burn, so the app subtracts one MET. Without that, the same workout would count resting burn twice, as the daily budget already includes it.
 
+## Food suggestions
+
+Two lists come with the app and work offline. `src/core/search.ts` searches them as each letter is typed.
+
+- `public/basics.json`: 3,736 everyday foods with household amounts, from AUSNUT 2023, the Australian food tables. © Food Standards Australia New Zealand, [CC BY 3.0 AU](https://creativecommons.org/licenses/by/3.0/au/). Names are shortened and kJ converted to kcal.
+  - `scripts/everyday.txt` lists the foods that come first and what they are called. Edit it to change what shows up first for "egg".
+  - Cups, glasses and spoons are worked out from the densities in the tables. The amounts written with `=` in `everyday.txt`, such as "2 eggs with milk", are our own estimates.
+- `public/products.json`: about 63,000 products sold in Australia, from Open Food Facts, under the [Open Database Licence](https://opendatacommons.org/licenses/odbl/1-0/). Entries with impossible numbers are left out.
+
+To refresh them, follow the notes at the top of `scripts/build_basics.py`, and of `scripts/filter_products.py` followed by `scripts/build_products.py`.
+
 ## Products
 
 - Lookups go to Open Food Facts API v3 and are saved on the phone, so each product is fetched once.
 - If only kilojoules are listed, they are divided by 4.184. A product with no energy value, or an impossible one, is never guessed: the app asks for the label.
-- With no connection the barcode is queued. The queue is tried when the phone reconnects, when the app is opened, and every minute while it is open, at most one lookup every 4.5 seconds (the limit is 15 a minute).
+- With no connection, the product list that comes with the app is checked first. If the barcode isn't there, it is queued. The queue is tried when the phone reconnects, when the app is opened, and every minute while it is open, at most one lookup every 4.5 seconds (the limit is 15 a minute).

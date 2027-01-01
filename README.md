@@ -21,4 +21,6 @@ npm test           # calculations and data
 npm run build && npm run e2e   # whole app in Safari's engine and Chrome
 ```
 
-Every push to `main` is tested and then published by GitHub Actions. How the numbers are worked out: [docs/rules.md](docs/rules.md).
+Every push to `main` is tested and then published by GitHub Actions. How the numbers are worked out and where the food lists come from: [docs/rules.md](docs/rules.md).
+
+Inside the code, energy is always in kcal. The screens call it "cals".

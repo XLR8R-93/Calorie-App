@@ -7,12 +7,16 @@ export interface Nutrition {
   fatPer100g: number;
 }
 
+/** A household amount and its weight, such as "1 medium" and 44 g. */
+export type Measure = [label: string, grams: number];
+
 export interface FoodItem extends Nutrition {
   barcode: string;
   name: string;
   brand: string;
   servingSizeG: number | null;
   isCustom: boolean;
+  measures?: Measure[];
 }
 
 export function portion(food: Nutrition, grams: number) {

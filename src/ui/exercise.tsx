@@ -5,7 +5,7 @@ import { exerciseBurn, MIN_RELIABLE_HEART_RATE } from '../core/energy';
 import { weightOn } from '../core/summary';
 import type { ExerciseLog } from '../core/types';
 import { newId, put, useData } from '../store';
-import { energy, Icon, inRange, NumberField, parseNumber, Sheet, show } from './kit';
+import { energy, Icon, inRange, NumberField, parseNumber, Sheet, show, unitName } from './kit';
 import { timeOn } from './food';
 
 type Activity = (typeof table.activities)[number];
@@ -80,7 +80,7 @@ export function ExerciseSheet({ day, log, onClose }: { day: Day; log?: ExerciseL
     <Sheet title={log ? 'Change exercise' : 'Log exercise'} onClose={onClose} back={() => setPicked(null)}>
       <form onSubmit={(e) => { e.preventDefault(); void save(); }}>
         <div class="food-title"><h3>{picked.name}</h3></div>
-        <p class="big"><b>{energy(burn.netKcal, profile.preferredUnit)}</b> {profile.preferredUnit}</p>
+        <p class="big"><b>{energy(burn.netKcal, profile.preferredUnit)}</b> {unitName(profile.preferredUnit)}</p>
         <p class="hint center">On top of what you burn at rest</p>
         <div class="card pad">
           <div class="stepper">

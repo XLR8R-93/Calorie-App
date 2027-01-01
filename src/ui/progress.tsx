@@ -6,7 +6,7 @@ import type { GoalRecord } from '../core/types';
 import { newId, put, useData, write } from '../store';
 import { WeightChart } from './chart';
 import { deleteWithUndo, timeOn } from './food';
-import { energy, Field, inRange, NumberField, parseNumber, Segmented, Sheet, show, SwipeRow } from './kit';
+import { energy, Field, inRange, NumberField, parseNumber, Segmented, Sheet, show, SwipeRow, unitName } from './kit';
 
 const full = new Intl.DateTimeFormat('en-AU', { day: 'numeric', month: 'short', year: 'numeric' });
 const date = (d: Day) => full.format(dayToDate(d));
@@ -153,11 +153,11 @@ export function GoalSheet({ today, onClose }: { today: Day; onClose: () => void 
         )}
         {budget && (
           <div class="card pad preview">
-            <p class="big"><b>{energy(budget.kcal, p.preferredUnit)}</b> {p.preferredUnit} a day</p>
+            <p class="big"><b>{energy(budget.kcal, p.preferredUnit)}</b> {unitName(p.preferredUnit)} a day</p>
             <p class="hint center">
               {budget.status === 'on-track' && `Reaches ${show(kg)} kg around ${date(targetDate)}. Exercise you log is added on top.`}
               {budget.status === 'capped' && 'That pace is faster than is sensible, so the budget is limited to 1% of your weight a week. It will take longer than the date you set.'}
-              {budget.status === 'floor' && `Held at a minimum of ${energy(Math.min(MIN_BUDGET[p.sex], budget.tdee), p.preferredUnit)} ${p.preferredUnit} a day, so it will take longer than ${date(targetDate)}.`}
+              {budget.status === 'floor' && `Held at a minimum of ${energy(Math.min(MIN_BUDGET[p.sex], budget.tdee), p.preferredUnit)} ${unitName(p.preferredUnit)} a day, so it will take longer than ${date(targetDate)}.`}
             </p>
           </div>
         )}

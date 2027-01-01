@@ -6,10 +6,10 @@ import { summarise, weightOn } from '../core/summary';
 import type { Data, UserProfile } from '../core/types';
 import { processQueue } from '../pending';
 import { getData, newId, put, remove, replaceAll, useData, write } from '../store';
-import { energy, Field, inRange, NumberField, parseNumber, Segmented, Sheet, show, toast } from './kit';
+import { energy, Field, inRange, NumberField, parseNumber, Segmented, Sheet, show, toast, unitName } from './kit';
 
 const sexes = [{ value: 'female', label: 'Female' }, { value: 'male', label: 'Male' }] as const;
-const units = [{ value: 'kcal', label: 'kcal' }, { value: 'kJ', label: 'kJ' }] as const;
+const units = [{ value: 'kcal', label: 'cals' }, { value: 'kJ', label: 'kJ' }] as const;
 
 function checkBody(height: string, birth: string, today: Day) {
   const h = parseNumber(height);
@@ -170,9 +170,9 @@ export function Settings({ today, onGoal, onPending }: { today: Day; onGoal: () 
 
       <h2 class="section">Daily budget</h2>
       <div class="card list">
-        <div class="field"><span>Burned at rest</span><span class="suffix">{energy(s.budget.bmr, p.preferredUnit)} {p.preferredUnit}</span></div>
-        <div class="field"><span>With daily activity</span><span class="suffix">{energy(s.budget.tdee, p.preferredUnit)} {p.preferredUnit}</span></div>
-        <div class="field"><span>Your budget</span><span class="suffix"><b>{energy(s.budget.kcal, p.preferredUnit)} {p.preferredUnit}</b></span></div>
+        <div class="field"><span>Burned at rest</span><span class="suffix">{energy(s.budget.bmr, p.preferredUnit)} {unitName(p.preferredUnit)}</span></div>
+        <div class="field"><span>With daily activity</span><span class="suffix">{energy(s.budget.tdee, p.preferredUnit)} {unitName(p.preferredUnit)}</span></div>
+        <div class="field"><span>Your budget</span><span class="suffix"><b>{energy(s.budget.kcal, p.preferredUnit)} {unitName(p.preferredUnit)}</b></span></div>
         <button type="button" class="row link" onClick={onGoal}>Set a new goal</button>
       </div>
 
@@ -191,7 +191,7 @@ export function Settings({ today, onGoal, onPending }: { today: Day; onGoal: () 
         <Restore label="Restore a backup" />
       </div>
       <p class="hint">Everything is stored only on this phone. Removing the app deletes it, so save a backup to Files now and then.</p>
-      <p class="hint">Product data from <a href="https://au.openfoodfacts.org" target="_blank" rel="noreferrer">Open Food Facts</a>, under the Open Database Licence. Exercise values from the <a href="https://pacompendium.com" target="_blank" rel="noreferrer">2024 Compendium of Physical Activities</a>.</p>
+      <p class="hint">Product data from <a href="https://au.openfoodfacts.org" target="_blank" rel="noreferrer">Open Food Facts</a>, under the Open Database Licence. Everyday foods from <a href="https://www.foodstandards.gov.au/science-data/food-nutrient-databases/ausnut" target="_blank" rel="noreferrer">AUSNUT 2023</a>, © Food Standards Australia New Zealand, <a href="https://creativecommons.org/licenses/by/3.0/au/" target="_blank" rel="noreferrer">CC BY 3.0 AU</a>, with names shortened. Exercise values from the <a href="https://pacompendium.com" target="_blank" rel="noreferrer">2024 Compendium of Physical Activities</a>.</p>
       {edit && <EditProfile profile={p} today={today} onClose={() => setEdit(false)} />}
     </main>
   );

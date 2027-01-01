@@ -55,14 +55,14 @@ export function toCsvFiles(d: Data): { name: string; text: string }[] {
     {
       name: 'food.csv',
       text: csv(
-        ['Date', 'Meal', 'Food', 'Grams', 'kcal', 'Protein g', 'Carbs g', 'Fat g'],
+        ['Date', 'Meal', 'Food', 'Grams', 'Calories', 'Protein g', 'Carbs g', 'Fat g'],
         byTime(d.foodLogs).map((l) => [l.day, l.mealType, l.foodName, l.gramsConsumed, l.calculatedKcal, l.proteinG, l.carbsG, l.fatG]),
       ),
     },
     {
       name: 'exercise.csv',
       text: csv(
-        ['Date', 'Activity', 'Minutes', 'Heart rate', 'Method', 'Net kcal'],
+        ['Date', 'Activity', 'Minutes', 'Heart rate', 'Method', 'Net calories'],
         byTime(d.exercises).map((l) => [l.day, l.activityName, l.durationMinutes, l.avgHeartRate, l.calculationMethod, l.netCaloriesBurned]),
       ),
     },

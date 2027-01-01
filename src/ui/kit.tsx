@@ -28,6 +28,8 @@ export function Icon({ name, size = 24 }: { name: keyof typeof PATHS; size?: num
   );
 }
 
+/** What the energy unit is called on screen. Stored values stay 'kcal', the exact unit. */
+export const unitName = (unit: EnergyUnit) => (unit === 'kJ' ? 'kJ' : 'cals');
 export const energy = (kcal: number, unit: EnergyUnit) => Math.round(toUnit(kcal, unit)).toLocaleString('en-AU');
 export const grams = (g: number) => (Math.round(g * 10) / 10).toLocaleString('en-AU');
 
@@ -55,7 +57,7 @@ export function useToday(): Day {
   return day;
 }
 
-export function Sheet({ title, onClose, children, back }: { title: string; onClose: () => void; children: ComponentChildren; back?: () => void }) {
+export function Sheet({ title, onClose, children, back, tall }: { title: string; onClose: () => void; children: ComponentChildren; back?: () => void; tall?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current!;
@@ -65,7 +67,7 @@ export function Sheet({ title, onClose, children, back }: { title: string; onClo
   return (
     <dialog
       ref={ref}
-      class="sheet"
+      class={tall ? 'sheet tall' : 'sheet'}
       aria-label={title}
       onCancel={(e) => {
         e.preventDefault();
