@@ -8,7 +8,7 @@ export default defineConfig({
   fullyParallel: true,
   reporter: process.env.CI ? [['github'], ['list']] : 'list',
   use: { baseURL: 'http://localhost:4173/', timezoneId: 'Australia/Sydney', locale: 'en-AU' },
-  webServer: { command: 'npm run preview', url: 'http://localhost:4173/', reuseExistingServer: !process.env.CI },
+  webServer: { command: 'npm run preview', url: 'http://localhost:4173/', reuseExistingServer: true },
   projects: [
     ...(local ? [] : [{
             name: 'webkit',
