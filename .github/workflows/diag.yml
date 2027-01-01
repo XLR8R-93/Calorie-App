@@ -1,0 +1,12 @@
+name: diag
+on: { push: { branches: [webkit-check] } }
+jobs:
+  d:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci && npx vite build && npx playwright install --with-deps webkit
+      - run: npx playwright test diag --project webkit
