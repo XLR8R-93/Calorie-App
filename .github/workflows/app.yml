@@ -1,0 +1,56 @@
+name: Test and publish
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: app-${{ github.ref }}
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - run: pip install --quiet --break-system-packages pillow && python3 scripts/make_barcode_video.py /tmp/barcode.mjpeg
+      - run: npx playwright install --with-deps webkit chromium
+      - run: npm run e2e
+      # Information only: a slow day at Open Food Facts must not block a release.
+      - run: npx vitest run tests/live.test.ts
+        continue-on-error: true
+        env:
+          LIVE: '1'
+      - uses: actions/upload-pages-artifact@v5
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: dist
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
+      - name: Check the live site
+        run: |
+          for f in "" sw.js manifest.webmanifest apple-touch-icon.png; do
+            curl -sSf --retry 5 --retry-all-errors -o /dev/null -w "::notice title=live /$f::%{http_code} %{content_type}\n" "$URL$f"
+          done
+        env:
+          URL: ${{ steps.deploy.outputs.page_url }}

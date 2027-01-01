@@ -1,0 +1,122 @@
+import { expect, test } from '@playwright/test';
+import { product, signUp, typeBarcode } from './helpers';
+
+const CODE = '9300000000019';
+const API = '**/api/v3/product/**';
+
+// No camera here, so the barcode is always typed. scanner.spec.ts covers the camera.
+test.beforeEach(({ page }) =>
+  page.addInitScript(() => {
+    Object.defineProperty(navigator, 'mediaDevices', { value: undefined });
+  }),
+);
+
+test('set up, log food, exercise, water and weight', async ({ page }) => {
+  const problems: string[] = [];
+  page.on('pageerror', (e) => problems.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && problems.push(m.text()));
+  await page.route(API, (r) => r.fulfill({ json: product('Rolled Oats') }));
+  await signUp(page);
+  // 10*70 + 6.25*165 - 5*35 - 161 = 1395.25, times 1.2. Age depends on today's date, so read it back.
+  const ring = page.locator('.ring-text b');
+  const budget = Number((await ring.innerText()).replace(',', ''));
+  expect(budget).toBeGreaterThan(1550);
+  expect(budget).toBeLessThan(1700);
+
+  await typeBarcode(page, CODE);
+  await expect(page.getByRole('heading', { name: 'Rolled Oats' })).toBeVisible();
+  await page.getByRole('textbox', { name: 'Grams' }).fill('50');
+  await expect(page.locator('.big')).toContainText('191');
+  await page.getByRole('radio', { name: 'Breakfast' }).check();
+  await page.getByRole('button', { name: 'Log food' }).click();
+  await expect(ring).toHaveText((budget - 191).toLocaleString('en-AU'));
+
+  await page.getByRole('button', { name: '+250 ml' }).click();
+  await expect(page.getByLabel('Water')).toContainText('0.25 L');
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByLabel('Water')).toContainText('0 L');
+
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await page.getByRole('button', { name: 'Log exercise' }).click();
+  await page.getByLabel('Search activities').fill('pilates');
+  await page.getByRole('button', { name: /Pilates/ }).click();
+  // (2.8 - 1) * 3.5 * 70 / 200 * 30
+  await expect(page.locator('.big')).toContainText('66');
+  await page.getByLabel('Average heart rate').fill('140');
+  await expect(page.getByText('Estimated from your heart rate.')).toBeVisible();
+  await page.getByRole('button', { name: 'Log exercise' }).click();
+  await expect(page.locator('.num.plus')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Progress' }).click();
+  await page.getByRole('button', { name: 'Log weight' }).click();
+  await page.getByRole('textbox', { name: /^Weight/ }).fill('69,4');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('69.4 kg')).toBeVisible();
+  await page.getByRole('button', { name: 'Set a goal' }).click();
+  await page.getByLabel('Target weight').fill('40');
+  await expect(page.getByText(/below the healthy range/)).toBeVisible();
+  await page.getByLabel('Target weight').fill('64');
+  await expect(page.locator('.preview')).toContainText('kcal a day');
+  await page.getByRole('button', { name: 'Start goal' }).click();
+  await expect(page.getByText('69.4 → 64 kg')).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByText('Rolled Oats')).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
+test('kilojoule entry, saved for the next scan', async ({ page }) => {
+  await page.route(API, (r) => r.fulfill({ status: 404, json: {} }));
+  await signUp(page);
+  await typeBarcode(page, CODE);
+  await expect(page.getByText(/isn’t in the database yet/)).toBeVisible();
+  await page.getByRole('button', { name: 'Save food' }).click();
+  await expect(page.getByText('Give it a name.')).toBeVisible();
+  await page.getByLabel('Name').fill('Lamington');
+  await page.getByLabel('Energy', { exact: false }).first().fill('1464');
+  await expect(page.getByText('= 350 kcal')).toBeVisible();
+  await page.getByRole('radio', { name: 'kcal' }).check();
+  await expect(page.getByLabel('Energy', { exact: false }).first()).toHaveValue('349.9');
+  await page.getByRole('button', { name: 'Save food' }).click();
+  await page.getByRole('button', { name: 'Log food' }).click();
+  await typeBarcode(page, CODE);
+  await expect(page.getByRole('heading', { name: 'Lamington' })).toBeVisible();
+});
+
+test('works offline and looks up saved barcodes later', async ({ page, context }) => {
+  await page.route(API, (r) => r.abort());
+  await signUp(page);
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => {}));
+  await typeBarcode(page, CODE);
+  await expect(page.getByText('1 saved barcode', { exact: true })).toBeVisible();
+  await page.unroute(API);
+  await page.route(API, (r) => r.fulfill({ json: product('Found Later') }));
+  await page.evaluate(() => dispatchEvent(new Event('online')));
+  await page.getByText('Found. Tap to log it').click();
+  await page.getByRole('button', { name: 'Log food' }).click();
+  await expect(page.getByText('Found. Tap to log it')).toHaveCount(0);
+  test.skip(test.info().project.name === 'webkit', 'Playwright can’t take WebKit offline for page loads');
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.getByText('Found Later')).toBeVisible();
+});
+
+test('repeat, same as yesterday, delete and undo', async ({ page }) => {
+  await page.route(API, (r) => r.fulfill({ json: product('Porridge') }));
+  await signUp(page);
+  await page.getByRole('button', { name: 'Previous day' }).click();
+  await expect(page.getByRole('heading', { name: 'Yesterday' })).toBeVisible();
+  await typeBarcode(page, CODE);
+  await page.getByRole('radio', { name: 'Breakfast' }).check();
+  await page.getByRole('button', { name: 'Log food' }).click();
+  await page.getByRole('button', { name: 'Next day' }).click();
+  await page.getByRole('button', { name: 'Breakfast same as yesterday' }).click();
+  const rows = page.locator('.swipe');
+  await expect(rows).toHaveCount(1);
+  await page.getByRole('button', { name: 'Repeat' }).click();
+  await expect(rows).toHaveCount(2);
+  await page.getByRole('button', { name: 'Delete' }).first().click();
+  await expect(rows).toHaveCount(1);
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(rows).toHaveCount(2);
+});

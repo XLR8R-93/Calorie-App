@@ -1,0 +1,180 @@
+{
+ "bmr": [
+  {
+   "sex": "male",
+   "weightKg": 80,
+   "heightCm": 180,
+   "age": 40,
+   "expected": 1730.0
+  },
+  {
+   "sex": "female",
+   "weightKg": 65,
+   "heightCm": 165,
+   "age": 35,
+   "expected": 1345.25
+  },
+  {
+   "sex": "female",
+   "weightKg": 58.4,
+   "heightCm": 158,
+   "age": 62,
+   "expected": 1100.5
+  }
+ ],
+ "met": [
+  {
+   "met": 3.8,
+   "weightKg": 65,
+   "minutes": 30,
+   "expected": 95.55
+  },
+  {
+   "met": 9.3,
+   "weightKg": 80,
+   "minutes": 45,
+   "expected": 522.9
+  },
+  {
+   "met": 1,
+   "weightKg": 70,
+   "minutes": 60,
+   "expected": 0.0
+  },
+  {
+   "met": 2.3,
+   "weightKg": 65,
+   "minutes": 60,
+   "expected": 88.725
+  }
+ ],
+ "keytel": [
+  {
+   "sex": "male",
+   "heartRate": 150,
+   "weightKg": 80,
+   "age": 40,
+   "minutes": 45,
+   "expectedGross": 683.0675,
+   "expectedNet": 620.0675
+  },
+  {
+   "sex": "female",
+   "heartRate": 140,
+   "weightKg": 65,
+   "age": 35,
+   "minutes": 30,
+   "expectedGross": 262.3301,
+   "expectedNet": 228.2051
+  },
+  {
+   "sex": "female",
+   "heartRate": 60,
+   "weightKg": 65,
+   "age": 35,
+   "minutes": 30,
+   "expectedGross": 5.81,
+   "expectedNet": 0
+  }
+ ],
+ "budget": [
+  {
+   "name": "no goal",
+   "sex": "female",
+   "weightKg": 65,
+   "heightCm": 165,
+   "age": 35,
+   "activityMultiplier": 1.375,
+   "startWeightKg": null,
+   "targetWeightKg": null,
+   "daysLeft": null,
+   "expectedTdee": 1849.7188,
+   "expectedBudget": 1849.7188,
+   "expectedStatus": "none"
+  },
+  {
+   "name": "half a kilo a week",
+   "sex": "female",
+   "weightKg": 70,
+   "heightCm": 165,
+   "age": 35,
+   "activityMultiplier": 1.55,
+   "startWeightKg": 72,
+   "targetWeightKg": 65,
+   "daysLeft": 70,
+   "expectedTdee": 2162.6375,
+   "expectedBudget": 1612.6375,
+   "expectedStatus": "on-track"
+  },
+  {
+   "name": "too fast, capped at 1% a week",
+   "sex": "male",
+   "weightKg": 90,
+   "heightCm": 182,
+   "age": 40,
+   "activityMultiplier": 1.55,
+   "startWeightKg": 90,
+   "targetWeightKg": 80,
+   "daysLeft": 30,
+   "expectedTdee": 2855.875,
+   "expectedBudget": 1865.875,
+   "expectedStatus": "capped"
+  },
+  {
+   "name": "held at the minimum",
+   "sex": "female",
+   "weightKg": 58,
+   "heightCm": 158,
+   "age": 60,
+   "activityMultiplier": 1.2,
+   "startWeightKg": 60,
+   "targetWeightKg": 54,
+   "daysLeft": 60,
+   "expectedTdee": 1327.8,
+   "expectedBudget": 1200,
+   "expectedStatus": "floor"
+  },
+  {
+   "name": "gaining",
+   "sex": "male",
+   "weightKg": 70,
+   "heightCm": 180,
+   "age": 30,
+   "activityMultiplier": 1.375,
+   "startWeightKg": 68,
+   "targetWeightKg": 74,
+   "daysLeft": 112,
+   "expectedTdee": 2310.0,
+   "expectedBudget": 2585.0,
+   "expectedStatus": "on-track"
+  },
+  {
+   "name": "target reached",
+   "sex": "female",
+   "weightKg": 64.8,
+   "heightCm": 165,
+   "age": 35,
+   "activityMultiplier": 1.375,
+   "startWeightKg": 70,
+   "targetWeightKg": 65,
+   "daysLeft": 40,
+   "expectedTdee": 1846.9688,
+   "expectedBudget": 1846.9688,
+   "expectedStatus": "reached"
+  },
+  {
+   "name": "date passed",
+   "sex": "female",
+   "weightKg": 68,
+   "heightCm": 165,
+   "age": 35,
+   "activityMultiplier": 1.375,
+   "startWeightKg": 70,
+   "targetWeightKg": 65,
+   "daysLeft": 0,
+   "expectedTdee": 1890.9688,
+   "expectedBudget": 1890.9688,
+   "expectedStatus": "expired"
+  }
+ ]
+}
