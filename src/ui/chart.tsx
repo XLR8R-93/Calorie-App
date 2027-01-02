@@ -15,7 +15,16 @@ function ticks(min: number, max: number): number[] {
   return out;
 }
 
-export function WeightChart({ weights, goal, from, today }: { weights: DayWeight[]; goal: GoalRecord | null; from: Day; today: Day }) {
+export function WeightChart({ weights, goal, from, today, forecast, farthest }: {
+  weights: DayWeight[];
+  goal: GoalRecord | null;
+  from: Day;
+  today: Day;
+  /** The latest average, and the day the goal would be reached. */
+  forecast: [DayWeight, DayWeight] | null;
+  /** How many days ahead the forecast may stretch the chart. */
+  farthest: number;
+}) {
   const box = useRef<HTMLDivElement>(null);
   const [W, setW] = useState(340);
   const [at, setAt] = useState<Day | null>(null);
@@ -26,9 +35,11 @@ export function WeightChart({ weights, goal, from, today }: { weights: DayWeight
   }, []);
 
   const avg = useMemo(() => movingAverage(weights), [weights]);
-  const span = Math.max(7, daysBetween(from, today));
+  // No empty stretch before the first weigh-in.
+  const span = Math.max(7, Math.min(daysBetween(from, today), daysBetween(avg[0]?.day ?? from, today)));
   // Leave room ahead so the goal line visibly leads somewhere.
-  const ahead = goal && goal.targetDate > today ? Math.min(Math.ceil(span * 0.25), daysBetween(today, goal.targetDate)) : 0;
+  const planAhead = goal && goal.targetDate > today ? Math.min(Math.ceil(span * 0.25), daysBetween(today, goal.targetDate)) : 0;
+  const ahead = forecast ? Math.min(farthest, daysBetween(today, forecast[1].day)) : planAhead;
   const first = addDays(today, -span);
   const end = addDays(today, ahead);
   const raw = weights.filter((w) => w.day >= first);
@@ -39,7 +50,14 @@ export function WeightChart({ weights, goal, from, today }: { weights: DayWeight
     const b = goal.targetDate < end ? goal.targetDate : end;
     if (a <= b) plan = [a, b].map((day) => ({ day, kg: trajectoryKg(goal, day) }));
   }
-  const all = [...raw, ...line, ...plan].map((w) => w.kg);
+  // Kilograms on a day between the latest average and the goal.
+  const later = (day: Day): number => {
+    const [a, b] = forecast!;
+    return a.kg + ((b.kg - a.kg) * daysBetween(a.day, day)) / daysBetween(a.day, b.day);
+  };
+  const next: DayWeight[] = forecast && forecast[0].day >= first ? [forecast[0], { day: end, kg: later(end) }] : [];
+  const arrives = next.length > 0 && forecast![1].day === end;
+  const all = [...raw, ...line, ...plan, ...next].map((w) => w.kg);
   if (!raw.length) {
     return <div ref={box} class="empty">No weigh-ins in this period.</div>;
   }
@@ -56,9 +74,14 @@ export function WeightChart({ weights, goal, from, today }: { weights: DayWeight
   const point = (e: PointerEvent) => {
     const r = box.current!.getBoundingClientRect();
     const px = e.clientX - r.left;
+    if (next.length && px > (x(today) + x(line.at(-1)!.day)) / 2 + 6) {
+      const day = addDays(first, Math.round(((px - PAD.l) / (W - PAD.l - PAD.r)) * total));
+      return setAt(day < end ? (day > today ? day : addDays(today, 1)) : end);
+    }
     setAt(line.reduce((a, b) => (Math.abs(x(b.day) - px) < Math.abs(x(a.day) - px) ? b : a)).day);
   };
-  const sel = at && line.find((l) => l.day === at);
+  const guess = at !== null && at > today && next.length > 0;
+  const sel = at && (guess ? { day: at, kg: later(at) } : line.find((l) => l.day === at));
   const selRaw = raw.filter((r) => r.day === at);
 
   return (
@@ -84,8 +107,10 @@ export function WeightChart({ weights, goal, from, today }: { weights: DayWeight
           <text key={d} x={x(d)} y={H - 6} text-anchor={['start', 'middle', 'end'][i] as 'start'}>{fmt.format(dayToDate(d))}</text>
         ))}
         {plan.length > 1 && <path d={path(plan)} class="plan" />}
+        {next.length > 0 && <path d={path(next)} class="next" />}
         {raw.map((p, i) => <circle key={i} cx={x(p.day)} cy={y(p.kg)} r={raw.length > 80 ? 2 : 3.5} class="raw" />)}
         {line.length > 1 && <path d={path(line)} class="avg" />}
+        {arrives && <circle cx={x(end)} cy={y(next[1].kg)} r="5" class="avg-dot" />}
         {sel && (
           <g>
             <line x1={x(sel.day)} x2={x(sel.day)} y1={PAD.t} y2={H - PAD.b} class="cross" />
@@ -95,14 +120,15 @@ export function WeightChart({ weights, goal, from, today }: { weights: DayWeight
       </svg>
       {sel && (
         <div class="tip" style={{ left: `${Math.min(Math.max(x(sel.day), 70), W - 70)}px` }}>
-          <b>{sel.kg.toFixed(1)} kg average</b>
+          <b>{sel.kg.toFixed(1)} kg {guess ? 'forecast' : 'average'}</b>
           <small>{short.format(dayToDate(sel.day))}{selRaw.length ? ` · weighed ${selRaw.at(-1)!.kg.toFixed(1)}` : ''}</small>
         </div>
       )}
       <div class="legend">
         <span><i class="k-avg" />7-day average</span>
         <span><i class="k-raw" />Weigh-in</span>
-        {plan.length > 1 && <span><i class="k-plan" />Goal</span>}
+        {next.length > 0 && <span><i class="k-next" />Forecast</span>}
+        {plan.length > 1 && <span><i class="k-plan" />Goal plan</span>}
       </div>
     </div>
   );

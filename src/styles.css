@@ -282,6 +282,17 @@ input[type='range'] { width: 100%; height: 44px; accent-color: var(--accent); ma
 .dots .hit { box-shadow: none; background: var(--accent); }
 .water-stat .hit { background: var(--protein); }
 
+.forecast { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.forecast > b { font-size: 1.6rem; line-height: 1.15; letter-spacing: -0.02em; }
+.forecast p { color: var(--dim); font-size: 0.9rem; }
+.journey { width: 100%; margin-top: 8px; }
+.journey .bar i { background: var(--accent); }
+.ends { display: flex; justify-content: space-between; gap: 10px; margin-top: 6px; }
+.ends small { text-align: center; }
+.ends small:first-child, .ends small:last-child { white-space: nowrap; }
+.next { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 0.1 7; }
+.k-next { width: 16px; border-top: 3px dotted var(--accent); }
+
 /* Movement. Everything here is switched off by Reduce Motion in iPhone settings. */
 #app { overflow-x: clip; }
 .day-body { display: flex; flex-direction: column; gap: 14px; }

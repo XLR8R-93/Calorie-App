@@ -27,6 +27,14 @@ The app refuses goals below a BMI of 18.5 and ages under 18.
 - Each day is compared with its own budget, with that day's exercise added.
 - Weight change is the 7-day average at the end of the week, less the 7-day average before the week began.
 
+## Goal forecast
+
+- The pace is a straight line fitted through the last four weeks of weigh-ins, or eight weeks for someone who weighs in less often. It starts at the latest 7-day average and runs to the goal weight.
+- It needs four weigh-ins over two weeks. Changing the target keeps the pace so far, but switching between losing and gaining starts again.
+- It never assumes more than 1% of body weight a week, the same limit as the budget.
+- There is no date when the change is smaller than the day-to-day noise, is going the other way, is more than two years off, or the last weigh-in is over 10 days old.
+- Dates more than four weeks away are shown as early, mid or late in the month, because a forecast can't be more exact than that.
+
 ## Saved meals
 
 A saved meal keeps foods and amounts. If one of its foods is corrected later, the meal uses the corrected numbers from then on. Days already logged don't change.

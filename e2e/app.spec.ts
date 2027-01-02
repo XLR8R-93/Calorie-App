@@ -52,13 +52,16 @@ test('set up, log food, exercise, water and weight', async ({ page }) => {
   await page.getByRole('textbox', { name: /^Weight/ }).fill('69,4');
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText('69.4 kg')).toBeVisible();
-  await page.getByRole('button', { name: 'Set a goal' }).click();
+  await page.getByRole('button', { name: 'Set a goal', exact: true }).click();
   await page.getByLabel('Target weight').fill('40');
   await expect(page.getByText(/below the healthy range/)).toBeVisible();
   await page.getByLabel('Target weight').fill('64');
   await expect(page.locator('.preview')).toContainText('cals a day');
   await page.getByRole('button', { name: 'Start goal' }).click();
   await expect(page.getByText('69.4 → 64 kg')).toBeVisible();
+
+  // A forecast needs a couple of weeks of weigh-ins.
+  await expect(page.getByLabel('Goal forecast')).toContainText('Ready around');
 
   await page.reload();
   await expect(page.getByText('Rolled Oats')).toBeVisible();
@@ -268,4 +271,23 @@ test('the week strip, the week tab and goals', async ({ page }) => {
   await expect(page.getByText('Water goal reached')).toBeVisible();
   await expect(page.getByText('Water goal reached')).toHaveCount(0);
   await expect(page.locator('body')).not.toContainText('kcal');
+});
+
+test('the goal forecast follows the weigh-ins', async ({ page }) => {
+  await openWithOldData(page);
+  await page.getByRole('button', { name: 'Progress' }).click();
+  const card = page.getByLabel('Goal forecast');
+  await expect(card).toContainText('At your current pace of 0.6 kg a week, you’ll reach 65 kg then, about 5 weeks ahead of your goal date.');
+  await expect(card).toContainText('1.3 kg down, 4.7 kg to go');
+  const chart = page.locator('.chart');
+  await expect(chart.locator('path.next')).toBeVisible();
+  // Touching the line ahead of today reads out the forecast.
+  const box = (await chart.locator('svg').boundingBox())!;
+  await chart.locator('svg').hover({ position: { x: box.width * 0.75, y: 100 } });
+  await expect(chart.locator('.tip')).toContainText('kg forecast');
+
+  await page.getByRole('button', { name: 'Log weight' }).click();
+  await page.getByRole('textbox', { name: /^Weight/ }).fill('64.9');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(card).toContainText('You’ve reached 65 kg');
 });

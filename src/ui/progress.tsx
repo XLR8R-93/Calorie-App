@@ -1,11 +1,14 @@
 import { useMemo, useState } from 'preact/hooks';
 import { dailyBudget, MIN_BUDGET, targetDateForRate, weeklyRate } from '../core/budget';
 import { addDays, ageOn, daysBetween, dayToDate, type Day } from '../core/dates';
+import { forecastGoal } from '../core/forecast';
 import { goalOn, weightOn } from '../core/summary';
+import { movingAverage } from '../core/trend';
 import type { GoalRecord } from '../core/types';
 import { newId, put, useData, write } from '../store';
 import { WeightChart } from './chart';
 import { deleteWithUndo, timeOn } from './food';
+import { ForecastCard } from './forecast';
 import { energy, Field, inRange, NumberField, parseNumber, Segmented, Sheet, show, SwipeRow, unitName } from './kit';
 
 const full = new Intl.DateTimeFormat('en-AU', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -24,6 +27,7 @@ export function Progress({ today, onWeight, onGoal }: { today: Day; onWeight: ()
   const weights = useMemo(() => [...data.weights].sort((a, b) => (a.day === b.day ? a.at - b.at : a.day < b.day ? -1 : 1)), [data.weights]);
   const points = useMemo(() => weights.map((w) => ({ day: w.day, kg: w.weightKg })), [weights]);
   const goal = goalOn(data.goals, today);
+  const forecast = useMemo(() => goal && forecastGoal(data.weights, data.goals, goal, today), [data.weights, data.goals, goal?.id, today]);
   const from = range === 'all' ? (weights[0]?.day ?? today) : addDays(today, -Number(range));
   const goals = [...data.goals].sort((a, b) => Number(b.isActive) - Number(a.isActive) || (a.startDate < b.startDate ? 1 : -1));
   const recent = [...weights].reverse();
@@ -33,9 +37,10 @@ export function Progress({ today, onWeight, onGoal }: { today: Day; onWeight: ()
         <h1>Progress</h1>
         <button type="button" class="pill strong" onClick={onWeight}>Log weight</button>
       </header>
+      <ForecastCard forecast={forecast} goal={goal} kg={movingAverage(points).at(-1)!.kg} today={today} onGoal={onGoal} />
       <section class="card pad">
         <Segmented label="Time range" options={RANGES} value={range} onChange={setRange} />
-        <WeightChart weights={points} goal={goal} from={from} today={today} />
+        <WeightChart weights={points} goal={goal} from={from} today={today} forecast={goal && forecast?.kind === 'ready' ? [forecast.from, { day: forecast.day, kg: goal.targetWeightKg }] : null} farthest={range === 'all' ? 365 : Number(range)} />
       </section>
 
       <h2 class="section">Goals</h2>
